@@ -339,7 +339,7 @@ write('/404.html', staticPage('/404.html', 'Page not found', 'Page not found.', 
 
 copyFileSync('src/style.css', OUT + '/style.css');
 copyFileSync('src/app.js', OUT + '/app.js');
-copyFileSync('src/aff-track.js', OUT + '/aff-track.js');
+copyFileSync('src/aff-track.gm.js', OUT + '/aff-track.js'); // GrowthMath-only tracker (no adult/gambling networks)
 mkdirSync(OUT + '/img', { recursive: true }); mkdirSync(OUT + '/img/video', { recursive: true }); for (const t of tools) if (t.video) copyFileSync(`src/img/video/${t.slug}.jpg`, OUT + `/img/video/${t.slug}.jpg`); copyFileSync('src/img/affiliate-link-checker.jpg', OUT + '/img/affiliate-link-checker.jpg');
 // Logo + screenshots at stable public URLs, for directory listings that upload images by URL.
 copyFileSync('brand/logo-400.png', OUT + '/img/logo-400.png');
