@@ -19,6 +19,10 @@ window.CASES = [
   { t: 'affiliate-commission-calculator', in: { clicks: 2000, cvr: 3, aov: 60, com: 30, flat: '', goal: 3000 }, out: { o_earn: '$1,080.00', o_epc: '$0.54', o_sales: '60', o_per: '$18.00', o_need: '5,556' } },
   // flat CPA overrides %: per=40, epc=1.2, earn=2400
   { t: 'affiliate-commission-calculator', in: { clicks: 2000, cvr: 3, aov: 60, com: 30, flat: 40, goal: 3000 }, out: { o_earn: '$2,400.00', o_epc: '$1.20', o_per: '$40.00', o_need: '2,500' } },
+  // EPC video pilot (VIDEO-SERIES-PLAN s10) offer A: per=20*.5=10, epc=.01*10=0.10, earn=200, need=30000
+  { t: 'affiliate-commission-calculator', in: { clicks: 2000, cvr: 1, aov: 20, com: 50, flat: '', goal: 3000 }, out: { o_earn: '$200.00', o_epc: '$0.10', o_sales: '20', o_per: '$10.00', o_need: '30,000' } },
+  // EPC video pilot offer B: per=400*.1=40, epc=.02*40=0.80, earn=1600, need=3750
+  { t: 'affiliate-commission-calculator', in: { clicks: 2000, cvr: 2, aov: 400, com: 10, flat: '', goal: 3000 }, out: { o_earn: '$1,600.00', o_epc: '$0.80', o_sales: '40', o_per: '$40.00', o_need: '3,750' } },
   // ---- Revenue leak: dormant 360, rec 54, leak 18900
   { t: 'affiliate-revenue-leak-calculator', in: { approved: 400, active: 40, avg: 350, rate: 15 }, out: { o_leak: '$18,900', o_dorm: '360', o_act: '10%', o_rec: '54', o_year: '$226,800' } },
   { t: 'affiliate-revenue-leak-calculator', in: { approved: 40, active: 60, avg: 350, rate: 15 }, out: { o_leak: '$0', o_dorm: '0' } },

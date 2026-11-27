@@ -235,6 +235,7 @@ ${table(['Metric', 'Measures', 'Formula'], [['EPC', 'What you earn per click', '
     ],
     related: ['affiliate-revenue-leak-calculator', 'dormant-affiliate-finder', 'utm-builder'],
     cta: true,
+    video: { id: 'uVvmS0u040Q', title: 'What Is EPC in Affiliate Marketing? Why a 10% Commission Beat a 50% One', desc: 'A 50% commission on a $20 product earns $0.10 per click; a 10% commission on a $400 product earns $0.80. How to calculate EPC (conversion rate x payout) and compare affiliate offers by it.', duration: 'PT1M12S', label: '1:12', uploaded: '2026-11-27T22:52:00+02:00' },
   },
 
   // ---------------------------------------------------------------- Revenue leak (ported from Traffic Goat)

@@ -145,3 +145,17 @@ body.embed .tool{margin:0}
 .embed-item{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:4px 18px 14px}
 .embed-item .embed-box{border:0;padding:0;margin:8px 0 0}
 .embed-demo{padding:8px}
+
+/* video facade (tool pages): under the result box, click-to-play */
+.video-block{margin:18px 0 6px;max-width:760px}
+.yt-facade{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.yt-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-play{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.yt-play img{display:block;width:100%;height:100%;object-fit:cover}
+.yt-btn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--accent);box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .15s ease}
+.yt-btn::after{content:"";position:absolute;left:30px;top:22px;border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent #fff}
+.yt-play:hover .yt-btn,.yt-play:focus-visible .yt-btn{transform:scale(1.06)}
+.yt-play:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.yt-cap{font-size:14px;color:var(--muted);margin:8px 2px 0}
+@media (prefers-reduced-motion:reduce){.yt-btn{transition:none}.yt-play:hover .yt-btn,.yt-play:focus-visible .yt-btn{transform:none}}
+@media (max-width:420px){.yt-btn{width:60px;height:60px;margin:-30px 0 0 -30px}.yt-btn::after{left:24px;top:17px;border-width:13px 0 13px 21px}}

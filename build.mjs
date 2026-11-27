@@ -85,6 +85,13 @@ function card(t) {
 
 const guideCard = (g) => `<a class="card" href="/guides/${g.slug}/"><span class="tag">Guide</span><b>${esc(g.name)}</b><span>${esc(g.desc)}</span></a>`;
 
+// Click-to-play YouTube facade under the result box (no autoplay, no YouTube request until the click).
+const videoBlock = (t) => t.video ? `<section class="video-block" aria-label="Video walkthrough">
+<div class="yt-facade" data-yt="${t.video.id}"><button type="button" class="yt-play" aria-label="Play video: ${esc(t.video.title)} (${t.video.label})">
+<img src="/img/video/${t.slug}.jpg" alt="${esc(t.video.title)}" width="1280" height="720" loading="lazy" decoding="async"><span class="yt-btn" aria-hidden="true"></span></button></div>
+<p class="yt-cap">Video (${t.video.label}): ${esc(t.video.title)} <a href="https://www.youtube.com/watch?v=${t.video.id}" rel="noopener" target="_blank">Watch on YouTube</a></p></section>` : '';
+const VIDEO_JS = `<script>document.querySelectorAll('.yt-facade').forEach(function(f){f.querySelector('.yt-play').addEventListener('click',function(){var i=document.createElement('iframe');i.src='https://www.youtube-nocookie.com/embed/'+f.dataset.yt+'?autoplay=1&rel=0';i.title=this.getAttribute('aria-label');i.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';i.allowFullscreen=true;f.innerHTML='';f.appendChild(i);if(window.gtag)gtag('event','video_play',{video_id:f.dataset.yt});});});</script>`;
+
 function toolPage(t0) {
   const x = extra[t0.slug] || {};
   const t = { ...t0, content: t0.content + (x.html || ''), faq: [...t0.faq, ...(x.faq || [])] };
@@ -100,7 +107,7 @@ function toolPage(t0) {
 <h1>${esc(t.h1)}</h1>
 <p class="lede">${esc(t.lede)}</p>
 <section class="tool${t.single ? ' single' : ''}">${t.tool}</section>
-${adUnit()}
+${videoBlock(t)}${adUnit()}
 <article class="content narrow">${t.content}
 <h2>Frequently asked questions</h2><div class="faq">${faqHtml}</div>
 ${embedBox(t)}</article>
@@ -116,7 +123,11 @@ ${adUnit()}`;
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: t.name, item: SITE + path } ] },
   ];
-  return layout({ title: t.title, desc: t.desc, path, body, schema, scripts: `<script src="/app.js"></script>\n<script>${t.js}</script>` });
+  if (t.video) schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: t.video.title, description: t.video.desc,
+    thumbnailUrl: [SITE + `/img/video/${t.slug}.jpg`], uploadDate: t.video.uploaded, duration: t.video.duration,
+    embedUrl: `https://www.youtube.com/embed/${t.video.id}`, url: `https://www.youtube.com/watch?v=${t.video.id}`,
+    publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: SITE + '/img/logo-400.png' } } });
+  return layout({ title: t.title, desc: t.desc, path, body, schema, scripts: `<script src="/app.js"></script>\n<script>${t.js}</script>${t.video ? '\n' + VIDEO_JS : ''}` });
 }
 
 // ---- embeddable widgets: /embed/<slug>/ is the bare tool (noindex, canonical -> tool page).
@@ -329,7 +340,7 @@ write('/404.html', staticPage('/404.html', 'Page not found', 'Page not found.', 
 copyFileSync('src/style.css', OUT + '/style.css');
 copyFileSync('src/app.js', OUT + '/app.js');
 copyFileSync('src/aff-track.js', OUT + '/aff-track.js');
-mkdirSync(OUT + '/img', { recursive: true }); copyFileSync('src/img/affiliate-link-checker.jpg', OUT + '/img/affiliate-link-checker.jpg');
+mkdirSync(OUT + '/img', { recursive: true }); mkdirSync(OUT + '/img/video', { recursive: true }); for (const t of tools) if (t.video) copyFileSync(`src/img/video/${t.slug}.jpg`, OUT + `/img/video/${t.slug}.jpg`); copyFileSync('src/img/affiliate-link-checker.jpg', OUT + '/img/affiliate-link-checker.jpg');
 // Logo + screenshots at stable public URLs, for directory listings that upload images by URL.
 copyFileSync('brand/logo-400.png', OUT + '/img/logo-400.png');
 for (const s of ['home', 'roas', 'ltv', 'ab', 'dormant']) copyFileSync(`brand/ph/${s}.png`, OUT + `/img/screen-${s}.png`);
