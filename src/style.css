@@ -163,6 +163,7 @@ body.embed .tool{margin:0}
 /* affiliate link checker */
 .stats.s4{grid-template-columns:repeat(4,1fr)}
 @media(max-width:560px){.stats.s4{grid-template-columns:1fr 1fr}}
+.res-table.alc{min-width:640px}
 .res-table.alc td{vertical-align:top}
 .res-table.alc .alc-url{font:12.5px var(--mono);word-break:break-all;max-width:280px}
 .res-table.alc .pill{display:inline-block;margin:0 0 4px;white-space:normal;line-height:1.35}
