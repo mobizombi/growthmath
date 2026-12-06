@@ -1,6 +1,7 @@
 // Static build for GrowthMath: node build.mjs  ->  dist/
 // Config via env: SITE_URL (canonical origin), CONTACT_EMAIL, ADSENSE (ca-pub id, empty = no ads).
 import { mkdirSync, writeFileSync, readFileSync, rmSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tools, categories } from './src/tools.mjs';
 import { extra } from './src/extra.mjs';
 import { guides } from './src/guides.mjs';
@@ -28,6 +29,7 @@ const signup = (where) => SIGNUP_TO ? `<section class="signup"><div><strong>Get 
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
 <button class="btn" type="submit">Subscribe</button><span class="signup-msg" role="status"></span></form></section>` : '';
 const OUT = 'dist';
+const CSSV = createHash('md5').update(readFileSync('src/style.css')).digest('hex').slice(0, 8); // cache-buster for style.css
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const bySlug = Object.fromEntries(tools.map((t) => [t.slug, t]));
@@ -55,7 +57,7 @@ ${TEMP ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${CSSV}">
 ${GA4 && !TEMP ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)},wait_for_update:500});
 gtag('js',new Date());gtag('config','${GA4}');</script>
@@ -150,7 +152,7 @@ function embedPage(t) {
 <meta name="robots" content="noindex,follow"><link rel="canonical" href="${back}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${CSSV}">
 ${GA4 && !TEMP ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)},wait_for_update:500});
 gtag('js',new Date());gtag('config','${GA4}',{embed_host:document.referrer?new URL(document.referrer).hostname:'direct'});</script>
