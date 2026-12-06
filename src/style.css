@@ -159,3 +159,11 @@ body.embed .tool{margin:0}
 .yt-cap{font-size:14px;color:var(--muted);margin:8px 2px 0}
 @media (prefers-reduced-motion:reduce){.yt-btn{transition:none}.yt-play:hover .yt-btn,.yt-play:focus-visible .yt-btn{transform:none}}
 @media (max-width:420px){.yt-btn{width:60px;height:60px;margin:-30px 0 0 -30px}.yt-btn::after{left:24px;top:17px;border-width:13px 0 13px 21px}}
+
+/* affiliate link checker */
+.stats.s4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){.stats.s4{grid-template-columns:1fr 1fr}}
+.res-table.alc td{vertical-align:top}
+.res-table.alc .alc-url{font:12.5px var(--mono);word-break:break-all;max-width:280px}
+.res-table.alc .pill{display:inline-block;margin:0 0 4px;white-space:normal;line-height:1.35}
+.res-table .ok{font:600 12px var(--mono);color:var(--accent)}

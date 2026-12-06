@@ -291,7 +291,7 @@ const pages = {
 <h1>Affiliate Link Checker for Chrome</h1>
 <p class="lede">Click once on any page to see every affiliate link on it: which network, which tracking ID, whether it carries rel="sponsored", and whether the page has a disclosure. Free, no account, nothing leaves your browser.</p>
 <div class="ext-hero"><img src="/img/affiliate-link-checker.jpg" width="800" height="512" alt="Affiliate Link Checker popup listing 13 affiliate links by network, with links missing rel=sponsored outlined in red on the page" loading="eager">
-<div class="ext-cta"><a class="btn" href="/downloads/affiliate-link-checker-${EXT_VERSION}.zip" download>Download for Chrome (v${EXT_VERSION})</a><p class="small muted">Chrome Web Store listing coming soon. Until then, install it in 30 seconds with the steps below - it works in Chrome, Edge, Brave and Arc.</p></div></div>
+<div class="ext-cta"><a class="btn" href="/downloads/affiliate-link-checker-${EXT_VERSION}.zip" download>Download for Chrome (v${EXT_VERSION})</a><p class="small muted">Chrome Web Store listing coming soon. Until then, install it in 30 seconds with the steps below - it works in Chrome, Edge, Brave and Arc.</p><p class="small">No install? Paste links or page HTML into the <a href="/affiliate-link-checker/">online affiliate link checker</a> instead.</p></div></div>
 <article class="content narrow">
 <h2>What it checks</h2>
 <ul><li><b>Every affiliate link, by network.</b> Amazon Associates, Impact, CJ, Awin, Rakuten, ShareASale, ClickBank, eBay Partner Network, Partnerize, Skimlinks, Sovrn, AvantLink, FlexOffers, Digistore24, Booking.com, SaaS referral programs (Rewardful, FirstPromoter, PartnerStack) and more - plus cloaked links like <code>/go/</code> and <code>/recommends/</code>.</li>

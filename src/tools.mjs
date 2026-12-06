@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Every tool on the site. build.mjs turns each entry into /<slug>/index.html.
 // Keep content genuinely useful - AdSense reviews thin tool pages as "low value content".
 
@@ -372,6 +373,62 @@ $('dlcsv').onclick = () => save('dormant-affiliates.csv', 'name,email,last_activ
       ['What date formats work?', 'YYYY-MM-DD is the safest. Most formats your browser can parse (like 04/02/2026) also work.'],
     ],
     related: ['affiliate-revenue-leak-calculator', 'affiliate-commission-calculator', 'utm-builder'],
+    cta: true,
+  },
+
+  // ---------------------------------------------------------------- Affiliate link checker (online)
+  {
+    slug: 'affiliate-link-checker',
+    cat: 'affiliate',
+    name: 'Affiliate Link Checker',
+    short: 'Paste links or page HTML - see network, tracking ID, rel and disclosure issues.',
+    title: 'Affiliate Link Checker - Check Affiliate Links Online (Free)',
+    desc: 'Free online affiliate link checker. Paste affiliate URLs or a page\'s HTML to see the network and tracking ID, missing tags, duplicate parameters, rel="sponsored" and disclosure problems.',
+    h1: 'Affiliate Link Checker',
+    lede: 'Paste a list of affiliate links, or the HTML of a page, and see which network each link belongs to, which tracking ID it carries, and what is broken. Nothing is uploaded - it all runs in your browser.',
+    single: true,
+    tool: `<div>
+<div class="field"><label for="src">Affiliate links (one per line) or page HTML</label><textarea id="src" rows="8" spellcheck="false" placeholder="https://www.amazon.com/dp/B0...?tag=yoursite-20&#10;https://www.awin1.com/cread.php?awinmid=...&amp;awinaffid=...&#10;&#10;...or paste the HTML source of a page"></textarea>
+<div class="hint">Try it: <a href="#" id="s_links">sample links</a> or <a href="#" id="s_html">sample page HTML</a>. To get a page's HTML, open it, press Ctrl+U (Cmd+Option+U on Mac), select all and copy.</div></div>
+<div class="field"><label for="own">Your domain (optional)</label><input type="text" id="own" value="" placeholder="yoursite.com" autocomplete="off"><div class="hint">Used to spot cloaked links like yoursite.com/go/product.</div></div>
+<div class="out"><div class="stats s4">${stat('o_links', 'Affiliate links')}${stat('o_nets', 'Networks')}${stat('o_issues', 'Links with issues')}${stat('o_rel', 'Missing rel')}</div>
+<div class="verdict" id="o_v"></div></div>
+<div id="res" hidden><div style="margin:14px 0 0"><button class="btn ghost" id="csv" type="button">Download CSV</button></div>
+<div class="tscroll"><table class="res-table alc"><thead><tr><th>#</th><th>Network</th><th>Tracking ID</th><th>Link</th><th>Issues</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>`,
+    js: readFileSync(new URL('./alc-tool.js', import.meta.url), 'utf8'),
+    content: `
+<h2>What this affiliate link checker looks for</h2>
+<p>Most lost affiliate commission is not a policy problem - it is a broken link. A tag that was never added, an old tracking ID left over from a previous account, a parameter pasted twice, or a link that picked up stray characters when it was copied out of a spreadsheet or shortcode. This tool reads each link the way an affiliate network would and flags the ones that will not pay you.</p>
+<div class="tscroll"><table class="t"><tr><th>Check</th><th>Why it matters</th></tr>
+<tr><td>Network and tracking ID</td><td>Shows which program each link belongs to and the ID inside it (Amazon tag, Awin affiliate ID, Impact or CJ publisher ID, ShareASale user ID, Booking.com aid and more).</td></tr>
+<tr><td>Missing ID or tag</td><td>An Amazon product link without <code>tag=</code>, or an Awin link without <code>awinaffid</code>, sends the sale to nobody.</td></tr>
+<tr><td>Different IDs on one page</td><td>Two Amazon tags on the same page usually means an old account or a copied competitor link.</td></tr>
+<tr><td>Duplicate parameters</td><td>When a parameter appears twice, the network reads only one of them - often not the one you meant.</td></tr>
+<tr><td>Copy-paste damage</td><td>Square brackets, spaces and <code>&amp;amp;</code> from HTML source all break links silently.</td></tr>
+<tr><td>rel="sponsored"</td><td>Google asks for paid links to carry <code>rel="sponsored"</code> or <code>rel="nofollow"</code>. Only checked when you paste HTML.</td></tr>
+<tr><td>Disclosure placement</td><td>Finds wording like "As an Amazon Associate" and checks it appears before the first affiliate link.</td></tr></table></div>
+<h2>How to check if an affiliate link is working</h2>
+<ol><li><b>Read the link.</b> Paste it above and confirm the network and tracking ID are yours. This catches most problems in seconds.</li>
+<li><b>Click it in a private window.</b> You should land on the right product page, not a homepage or an error. If the link is cloaked (yoursite.com/go/...), this is the only way to see where it really goes.</li>
+<li><b>Check the final URL.</b> After the redirects finish, the merchant's address bar often still shows a click ID or your affiliate parameter. If it is gone, the merchant may have changed their tracking.</li>
+<li><b>Look in your network dashboard.</b> A test click should show up in click reports within an hour or so. No click recorded means the link is not tracking.</li></ol>
+<p>This page does steps 1 and part of 3 for a whole list at once. It does not follow redirects - nothing you paste leaves your browser, so cloaked and shortened links are flagged for you to test by hand.</p>
+<h2>Where broken affiliate links come from</h2>
+<ul><li><b>Old posts.</b> Programs move networks (for example from ShareASale to Awin) and old links quietly stop tracking.</li>
+<li><b>Page builders and shortcodes.</b> A link pasted inside <code>[button url="..."]</code> can end up with the brackets inside the href.</li>
+<li><b>Copied HTML.</b> Links taken from page source keep <code>&amp;amp;</code> instead of <code>&amp;</code>, which breaks every parameter after it.</li>
+<li><b>Team members and freelancers</b> pasting their own tag, or a test tag, into your content.</li></ul>
+<h2>What to do with the results</h2>
+<p>Fix links with no ID or the wrong ID first - those cost money on every click. Then add <code>rel="sponsored"</code> where it is missing (most affiliate plugins have a setting for it), and make sure a short disclosure sits above the first affiliate link on every page. If you check a page often, the free <a href="/affiliate-link-checker-extension/">Affiliate Link Checker Chrome extension</a> does the same checks on a live page in one click, without copying the HTML.</p>`,
+    faq: [
+      ['Is this affiliate link checker free?', 'Yes. It is free, needs no signup, and has no usage limit.'],
+      ['Does it follow redirects or visit the links?', 'No. It reads the links you paste and never requests them, so nothing leaves your browser. Shortened and cloaked links are flagged so you can test them by hand in a private window.'],
+      ['Which affiliate networks does it recognise?', 'Amazon Associates, eBay Partner Network, AliExpress, Awin, CJ, Impact, Rakuten, ShareASale, ClickBank, Partnerize, Skimlinks, Sovrn, FlexOffers, Ascend, AvantLink, Admitad, Digistore24, JVZoo, WarriorPlus, Booking.com, Expedia, SaaS referral tools like Rewardful, FirstPromoter and PartnerStack, plus common affiliate parameters such as aff, affid and ref.'],
+      ['Why does it say my Amazon link earns nothing?', 'An Amazon product link without a tag= parameter is not an affiliate link. Unless it is a short amzn.to link created from your account, add your tracking tag.'],
+      ['Do affiliate links need rel="sponsored"?', 'Google asks that paid and affiliate links are marked rel="sponsored" (rel="nofollow" is also accepted). Unmarked paid links can be treated as a link scheme.'],
+    ],
+    related: ['affiliate-commission-calculator', 'affiliate-revenue-leak-calculator', 'dormant-affiliate-finder'],
     cta: true,
   },
 

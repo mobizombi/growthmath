@@ -66,6 +66,9 @@ window.CASES = [
   // ---- Discount: 100/60, 20% -> 80, 20/unit, 25%, need 100%, 400 units, gp 8000
   { t: 'discount-calculator', in: { price: 100, cost: 60, disc: 20, units: 200 }, out: { o_need: '100%', o_np: '$80.00', o_pu: '$20.00', o_m: '25%', o_units: '400', o_gp: '$8,000' } },
   { t: 'discount-calculator', in: { price: 100, cost: 60, disc: 50, units: 200 }, out: { o_need: '-', o_np: '$50.00' }, verdict: /at a loss/ },
+  // ---- Affiliate link checker: tagged Amazon OK, untagged Amazon product link flagged; HTML mode counts missing rel
+  { t: 'affiliate-link-checker', in: { src: 'https://www.amazon.com/dp/X1?tag=a-20\nhttps://www.amazon.com/dp/Y2', own: '' }, out: { o_links: '2', o_nets: '2', o_issues: '1', o_rel: 'n/a' }, verdict: /1 link needs attention/ },
+  { t: 'affiliate-link-checker', in: { src: '<a href="https://www.amazon.com/dp/X1?tag=a-20" rel="sponsored">x</a><a href="https://www.awin1.com/cread.php?awinmid=1&awinaffid=9">y</a><p>We may earn a commission.</p>', own: '' }, out: { o_links: '2', o_issues: '1', o_rel: '1' }, verdict: /only after the first affiliate link/ },
 ];
 
 window.runAll = async (base = '') => {
