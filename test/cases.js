@@ -69,6 +69,15 @@ window.CASES = [
   // ---- Affiliate link checker: tagged Amazon OK, untagged Amazon product link flagged; HTML mode counts missing rel
   { t: 'affiliate-link-checker', in: { src: 'https://www.amazon.com/dp/X1?tag=a-20\nhttps://www.amazon.com/dp/Y2', own: '' }, out: { o_links: '2', o_nets: '2', o_issues: '1', o_rel: 'n/a' }, verdict: /1 link needs attention/ },
   { t: 'affiliate-link-checker', in: { src: '<a href="https://www.amazon.com/dp/X1?tag=a-20" rel="sponsored">x</a><a href="https://www.awin1.com/cread.php?awinmid=1&awinaffid=9">y</a><p>We may earn a commission.</p>', own: '' }, out: { o_links: '2', o_issues: '1', o_rel: '1' }, verdict: /only after the first affiliate link/ },
+  // QA 6 Dec: ClickBank subdomain ID, a.co short link, Amazon mobile path with no tag, trailing period, unknown links are not "OK"
+  { t: 'affiliate-link-checker', in: { src: 'https://nickname.hop.clickbank.net/', own: '' }, out: { o_links: '1', o_issues: '0' }, verdict: /No problems found in the link text/ },
+  { t: 'affiliate-link-checker', in: { src: 'https://hop.clickbank.net/', own: '' }, out: { o_links: '1', o_issues: '1' }, verdict: /1 link needs attention/ },
+  { t: 'affiliate-link-checker', in: { src: 'https://a.co/d/abc1234', own: '' }, out: { o_links: '1', o_nets: '1', o_issues: '0' }, verdict: /cannot be confirmed from the text alone/ },
+  { t: 'affiliate-link-checker', in: { src: 'https://www.amazon.com/gp/aw/d/B0CHX3QBCH', own: '' }, out: { o_links: '1', o_issues: '1' }, verdict: /1 link needs attention/ },
+  { t: 'affiliate-link-checker', in: { src: 'Buy it here: https://www.amazon.com/dp/B0CHX3QBCH?tag=mysite-20.', own: '' }, out: { o_links: '1', o_issues: '0' }, verdict: /No problems found in the link text/ },
+  { t: 'affiliate-link-checker', in: { src: 'https://growthmath.io/this-page-does-not-exist', own: '' }, out: { o_links: '0', o_issues: '0' }, verdict: /No affiliate links recognised/ },
+  { t: 'affiliate-link-checker', in: { src: 'see [the deal](https://www.awin1.com/cread.php?awinmid=1&awinaffid=98765) or <https://www.bluehost.com/track/mysite/>', own: '' }, out: { o_links: '2', o_nets: '2', o_issues: '0' } },
+  { t: 'affiliate-link-checker', in: { src: 'this is not a url at all', own: '' }, out: { o_links: '0' }, verdict: /No links found/ },
 ];
 
 window.runAll = async (base = '') => {

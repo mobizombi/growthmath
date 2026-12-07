@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Affiliate Link Checker by GrowthMath",
   "short_name": "Affiliate Checker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "See every affiliate link on a page: which network, the tracking ID, rel=sponsored status and whether there's a disclosure. Export to CSV.",
   "homepage_url": "https://growthmath.io/affiliate-link-checker-extension/",
   "action": {

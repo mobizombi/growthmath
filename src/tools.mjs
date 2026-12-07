@@ -385,8 +385,10 @@ $('dlcsv').onclick = () => save('dormant-affiliates.csv', 'name,email,last_activ
     title: 'Affiliate Link Checker - Check Affiliate Links Online (Free)',
     desc: 'Free online affiliate link checker. Paste affiliate URLs or a page\'s HTML to see the network and tracking ID, missing tags, duplicate parameters, rel="sponsored" and disclosure problems.',
     h1: 'Affiliate Link Checker',
-    lede: 'Paste a list of affiliate links, or the HTML of a page, and see which network each link belongs to, which tracking ID it carries, and what is broken. Nothing is uploaded - it all runs in your browser.',
+    lede: 'Paste a list of affiliate links, or the HTML of a page, and audit the text of every link: which network it belongs to, which tracking ID it carries, and what is wrong with the markup. Nothing is uploaded - it all runs in your browser, so to see where a link really lands you still need one click in a private window.',
     single: true,
+    ogImage: '/img/affiliate-link-checker.jpg',
+    ctaLead: `<a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>Checking links on your own site?</strong><p>The free Affiliate Link Checker extension runs these checks on a live page in one click - no copying HTML.</p></div><span class="btn">Get the extension</span></a>`,
     tool: `<div>
 <div class="field"><label for="src">Affiliate links (one per line) or page HTML</label><textarea id="src" rows="8" spellcheck="false" placeholder="https://www.amazon.com/dp/B0...?tag=yoursite-20&#10;https://www.awin1.com/cread.php?awinmid=...&amp;awinaffid=...&#10;&#10;...or paste the HTML source of a page"></textarea>
 <div class="hint">Try it: <a href="#" id="s_links">sample links</a> or <a href="#" id="s_html">sample page HTML</a>. To get a page's HTML, open it, press Ctrl+U (Cmd+Option+U on Mac), select all and copy.</div></div>
@@ -399,7 +401,7 @@ $('dlcsv').onclick = () => save('dormant-affiliates.csv', 'name,email,last_activ
     js: readFileSync(new URL('./alc-tool.js', import.meta.url), 'utf8'),
     content: `
 <h2>What this affiliate link checker looks for</h2>
-<p>Most lost affiliate commission is not a policy problem - it is a broken link. A tag that was never added, an old tracking ID left over from a previous account, a parameter pasted twice, or a link that picked up stray characters when it was copied out of a spreadsheet or shortcode. This tool reads each link the way an affiliate network would and flags the ones that will not pay you.</p>
+<p>Most lost affiliate commission is not a policy problem - it is a broken link. A tag that was never added, an old tracking ID left over from a previous account, a parameter pasted twice, or a link that picked up stray characters when it was copied out of a spreadsheet or shortcode. This tool reads the text of each link - network, tracking ID, parameters and markup - and flags the problems you can see without clicking. Links it cannot confirm from the text alone, like short links and cloaked redirects, are marked "check by hand".</p>
 <div class="tscroll"><table class="t"><tr><th>Check</th><th>Why it matters</th></tr>
 <tr><td>Network and tracking ID</td><td>Shows which program each link belongs to and the ID inside it (Amazon tag, Awin affiliate ID, Impact or CJ publisher ID, ShareASale user ID, Booking.com aid and more).</td></tr>
 <tr><td>Missing ID or tag</td><td>An Amazon product link without <code>tag=</code>, or an Awin link without <code>awinaffid</code>, sends the sale to nobody.</td></tr>
@@ -413,7 +415,7 @@ $('dlcsv').onclick = () => save('dormant-affiliates.csv', 'name,email,last_activ
 <li><b>Click it in a private window.</b> You should land on the right product page, not a homepage or an error. If the link is cloaked (yoursite.com/go/...), this is the only way to see where it really goes.</li>
 <li><b>Check the final URL.</b> After the redirects finish, the merchant's address bar often still shows a click ID or your affiliate parameter. If it is gone, the merchant may have changed their tracking.</li>
 <li><b>Look in your network dashboard.</b> A test click should show up in click reports within an hour or so. No click recorded means the link is not tracking.</li></ol>
-<p>This page does steps 1 and part of 3 for a whole list at once. It does not follow redirects - nothing you paste leaves your browser, so cloaked and shortened links are flagged for you to test by hand.</p>
+<p>This page does step 1 for a whole list at once. It never opens the links - nothing you paste leaves your browser - so it cannot see redirects, the final landing page or a dead page. Steps 2 to 4 still need a real click. Short links, cloaked links and networks whose ID is not in the URL are marked "check by hand" so you know which ones to click.</p>
 <h2>Where broken affiliate links come from</h2>
 <ul><li><b>Old posts.</b> Programs move networks (for example from ShareASale to Awin) and old links quietly stop tracking.</li>
 <li><b>Page builders and shortcodes.</b> A link pasted inside <code>[button url="..."]</code> can end up with the brackets inside the href.</li>
@@ -423,9 +425,10 @@ $('dlcsv').onclick = () => save('dormant-affiliates.csv', 'name,email,last_activ
 <p>Fix links with no ID or the wrong ID first - those cost money on every click. Then add <code>rel="sponsored"</code> where it is missing (most affiliate plugins have a setting for it), and make sure a short disclosure sits above the first affiliate link on every page. If you check a page often, the free <a href="/affiliate-link-checker-extension/">Affiliate Link Checker Chrome extension</a> does the same checks on a live page in one click, without copying the HTML.</p>`,
     faq: [
       ['Is this affiliate link checker free?', 'Yes. It is free, needs no signup, and has no usage limit.'],
-      ['Does it follow redirects or visit the links?', 'No. It reads the links you paste and never requests them, so nothing leaves your browser. Shortened and cloaked links are flagged so you can test them by hand in a private window.'],
-      ['Which affiliate networks does it recognise?', 'Amazon Associates, eBay Partner Network, AliExpress, Awin, CJ, Impact, Rakuten, ShareASale, ClickBank, Partnerize, Skimlinks, Sovrn, FlexOffers, Ascend, AvantLink, Admitad, Digistore24, JVZoo, WarriorPlus, Booking.com, Expedia, SaaS referral tools like Rewardful, FirstPromoter and PartnerStack, plus common affiliate parameters such as aff, affid and ref.'],
-      ['Why does it say my Amazon link earns nothing?', 'An Amazon product link without a tag= parameter is not an affiliate link. Unless it is a short amzn.to link created from your account, add your tracking tag.'],
+      ['Does it follow redirects or visit the links?', 'No. It reads the links you paste and never requests them, so nothing leaves your browser. That also means it cannot tell you whether a link is live or where it lands. Short links (amzn.to, a.co), cloaked links and networks whose ID is not in the URL are marked "check by hand" so you can open them in a private window.'],
+      ['Why does a link say "Not an affiliate link we recognise"?', 'The URL does not match any of the networks or affiliate parameters below. It may be a normal link, or a program we do not know yet. The tool does not call it broken - it simply cannot tell.'],
+      ['Which affiliate networks does it recognise?', 'Amazon Associates, eBay Partner Network, AliExpress, Awin, CJ, Impact, Rakuten, ShareASale, ClickBank, Partnerize, Skimlinks, Sovrn, FlexOffers, Ascend, AvantLink, Admitad, Digistore24, JVZoo, WarriorPlus, Walmart, Target, Booking.com, Expedia, Bluehost, SaaS referral tools like Rewardful, FirstPromoter and PartnerStack, plus common affiliate parameters such as aff, affid and ref.'],
+      ['Why does it say my Amazon link earns nothing?', 'An Amazon product link without a tag= parameter is not an affiliate link. Short amzn.to and a.co links created from your Associates account carry the tag inside the redirect, so open those in a private window to confirm it. Any other product link needs your tracking tag added.'],
       ['Do affiliate links need rel="sponsored"?', 'Google asks that paid and affiliate links are marked rel="sponsored" (rel="nofollow" is also accepted). Unmarked paid links can be treated as a link scheme.'],
     ],
     related: ['affiliate-commission-calculator', 'affiliate-revenue-leak-calculator', 'dormant-affiliate-finder'],

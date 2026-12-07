@@ -3,12 +3,12 @@
 // Returns plain data only. It reads the DOM; it never changes the page and never makes a network request.
 function scanPage() {
   // [network, test(url) -> {id?} | null]. Order matters: specific networks before generic patterns.
-  const host = (u) => u.hostname.replace(/^www\./, '');
+  const host = (u) => u.hostname.replace(/^www\./, '').toLowerCase();
   const on = (u, ...ds) => ds.some((d) => host(u) === d || host(u).endsWith('.' + d));
   const p = (u, ...ks) => { for (const k of ks) { const v = u.searchParams.get(k); if (v) return v; } return ''; };
   const NETWORKS = [
-    ['Amazon Associates', (u) => (/(^|\.)amazon\.[a-z.]+$/.test(host(u)) && p(u, 'tag') ? { id: p(u, 'tag') } : null)],
-    ['Amazon (short link)', (u) => (on(u, 'amzn.to', 'amzn.eu', 'amzn.asia') ? { id: '' } : null)],
+    ['Amazon Associates', (u) => ((/(^|\.)amazon\.[a-z.]+$/.test(host(u)) || on(u, 'amzn.com')) && p(u, 'tag') ? { id: p(u, 'tag') } : null)],
+    ['Amazon (short link)', (u) => (on(u, 'amzn.to', 'amzn.eu', 'amzn.asia') || host(u) === 'a.co' ? { id: '' } : null)],
     ['eBay Partner Network', (u) => ((/(^|\.)ebay\.[a-z.]+$/.test(host(u)) && p(u, 'campid')) || on(u, 'rover.ebay.com') ? { id: p(u, 'campid') } : null)],
     ['AliExpress Portals', (u) => (on(u, 's.click.aliexpress.com') ? { id: '' } : null)],
     ['Awin', (u) => (on(u, 'awin1.com', 'zenaps.com') ? { id: p(u, 'awinaffid') } : null)],
@@ -16,7 +16,7 @@ function scanPage() {
     ['Impact', (u) => (on(u, 'sjv.io', 'pxf.io', '7eer.net', 'ojrq.net', 'evyy.net', 'r.impact.com', 'impactradius-go.com', '8odi.net', '9nl.it') || (/^\/c\/\d+\/\d+\/\d+/.test(u.pathname) && host(u) !== location.hostname.replace(/^www\./, '')) ? { id: (u.pathname.match(/^\/c\/(\d+)\//) || [])[1] || '' } : null)],
     ['Rakuten Advertising', (u) => (on(u, 'linksynergy.com', 'click.linksynergy.com') ? { id: p(u, 'id') } : null)],
     ['ShareASale', (u) => (on(u, 'shareasale.com', 'shrsl.com') && (/r\.cfm/.test(u.pathname) || on(u, 'shrsl.com')) ? { id: p(u, 'u', 'userID') } : null)],
-    ['ClickBank', (u) => (on(u, 'hop.clickbank.net') ? { id: p(u, 'affiliate') || (host(u).split('.').length === 5 ? host(u).split('.')[0] : '') } : null)],
+    ['ClickBank', (u) => (on(u, 'hop.clickbank.net') ? { id: p(u, 'affiliate') || (host(u).match(/^([^.]+)\.(?:[^.]+\.)?hop\.clickbank\.net$/) || [])[1] || '' } : null)],
     ['Partnerize', (u) => (on(u, 'prf.hn') ? { id: (u.pathname.match(/camref:([\w]+)/) || [])[1] || '' } : null)],
     ['Skimlinks', (u) => (on(u, 'go.skimresources.com', 'go.redirectingat.com') ? { id: p(u, 'id') } : null)],
     ['Sovrn Commerce', (u) => (on(u, 'redirect.viglink.com', 'sovrn.co') ? { id: p(u, 'key') } : null)],
@@ -33,7 +33,7 @@ function scanPage() {
     ['Expedia Group', (u) => (on(u, 'expedia.com') && /^\/affiliate\//.test(u.pathname) ? { id: '' } : null)],
     ['Bluehost', (u) => (on(u, 'bluehost.com') && /\/track\//.test(u.pathname) ? { id: u.pathname.split('/')[2] || '' } : null)],
     ['SaaS referral (Rewardful/FirstPromoter/PartnerStack)', (u) => (p(u, 'via', 'fpr', 'fp_ref', 'gr_pk', 'ps_partner_key', 'ps_xid') ? { id: p(u, 'via', 'fpr', 'fp_ref', 'gr_pk', 'ps_partner_key') } : null)],
-    ['Affiliate parameter', (u) => (p(u, 'aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'affiliateid', 'a_aid', 'clickref', 'irgwc', 'ranmid', 'refid', 'ref_id') || (p(u, 'ref') && !/^(nav|menu|footer|header|home|sidebar)/i.test(p(u, 'ref'))) || p(u, 'utm_medium').toLowerCase() === 'affiliate' ? { id: p(u, 'aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'affiliateid', 'a_aid', 'refid', 'ref_id', 'ref', 'clickref') } : null)],
+    ['Affiliate parameter', (u) => (p(u, 'aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'affiliateid', 'a_aid', 'clickref', 'irgwc', 'ranmid', 'refid', 'ref_id') || (p(u, 'ref') && !/^(nav|menu|footer|header|home|sidebar)/i.test(p(u, 'ref'))) || p(u, 'utm_medium').toLowerCase() === 'affiliate' ? { id: p(u, 'aff', 'affid', 'aff_id', 'affiliate', 'affiliate_id', 'affiliateid', 'a_aid', 'refid', 'ref_id', 'ref', 'clickref') || (p(u, 'utm_source') ? 'utm_source=' + p(u, 'utm_source') : '') } : null)],
   ];
   const CLOAK = /^\/(go|recommends?|out|refer|visit|aff|affiliate|goto|link|links|outbound|deal|deals|get|try)\/[^/]+/i;
 

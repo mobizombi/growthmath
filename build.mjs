@@ -41,7 +41,7 @@ const adUnit = () => (ADSENSE && AD_SLOT
   ? `<div class="ad"><ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${ADSENSE}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`
   : '');
 
-function layout({ title, desc, path, body, schema = [], scripts = '' }) {
+function layout({ title, desc, path, body, schema = [], scripts = '', image = '' }) {
   const url = SITE + path;
   return `<!doctype html>
 <html lang="en"><head>
@@ -51,7 +51,7 @@ function layout({ title, desc, path, body, schema = [], scripts = '' }) {
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary">
+${image ? `<meta property="og:image" content="${SITE + image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE + image}">` : '<meta name="twitter:card" content="summary">'}
 <meta name="theme-color" content="#0b6e4f">
 ${TEMP ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -113,7 +113,7 @@ ${videoBlock(t)}${adUnit()}
 <article class="content narrow">${t.content}
 <h2>Frequently asked questions</h2><div class="faq">${faqHtml}</div>
 ${embedBox(t)}</article>
-${cta}
+${t.ctaLead || ''}${cta}
 ${signup(t.slug)}
 <h2>Related tools</h2><div class="grid">${related}</div>
 ${tGuides.length ? `<h2>Related guides</h2><div class="grid">${tGuides.map(guideCard).join('')}</div>` : ''}
@@ -129,7 +129,7 @@ ${adUnit()}`;
     thumbnailUrl: [SITE + `/img/video/${t.slug}.jpg`], uploadDate: t.video.uploaded, duration: t.video.duration,
     embedUrl: `https://www.youtube.com/embed/${t.video.id}`, url: `https://www.youtube.com/watch?v=${t.video.id}`,
     publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: SITE + '/img/logo-400.png' } } });
-  return layout({ title: t.title, desc: t.desc, path, body, schema, scripts: `<script src="/app.js"></script>\n<script>${t.js}</script>${t.video ? '\n' + VIDEO_JS : ''}` });
+  return layout({ title: t.title, desc: t.desc, path, body, schema, image: t.ogImage || '', scripts: `<script src="/app.js"></script>\n<script>${t.js}</script>${t.video ? '\n' + VIDEO_JS : ''}` });
 }
 
 // ---- embeddable widgets: /embed/<slug>/ is the bare tool (noindex, canonical -> tool page).
@@ -347,6 +347,7 @@ mkdirSync(OUT + '/img', { recursive: true }); mkdirSync(OUT + '/img/video', { re
 copyFileSync('brand/logo-400.png', OUT + '/img/logo-400.png');
 for (const s of ['home', 'roas', 'ltv', 'ab', 'dormant']) copyFileSync(`brand/ph/${s}.png`, OUT + `/img/screen-${s}.png`);
 mkdirSync(OUT + '/downloads', { recursive: true }); copyFileSync(`brand/extension/affiliate-link-checker-${EXT_VERSION}.zip`, OUT + `/downloads/affiliate-link-checker-${EXT_VERSION}.zip`);
+{ const z = readFileSync(`brand/extension/affiliate-link-checker-${EXT_VERSION}.zip`); if (z.includes('REPLACE_ME') || !z.includes('popup.js')) throw new Error('extension zip is stale or holds REPLACE_ME - rebuild brand/extension/affiliate-link-checker-' + EXT_VERSION + '.zip from extension-affiliate/'); }
 writeFileSync(OUT + '/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#15171a"/><text x="32" y="42" font-family="monospace" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">g/m</text></svg>`);
 if (ADSENSE && !TEMP) writeFileSync(OUT + '/ads.txt', `google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 writeFileSync(OUT + '/robots.txt', TEMP ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
