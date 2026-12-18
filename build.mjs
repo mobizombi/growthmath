@@ -185,7 +185,7 @@ function embedHub() {
 </article>
 <h2>All embeddable calculators</h2>
 <div class="embed-list">${rows}</div>`;
-  return layout({ title: `Free Embeddable Marketing Calculators - Widgets for Your Site - ${NAME}`, desc: 'Free calculator widgets you can embed on any website: ROAS, CPA, affiliate EPC, LTV, CAC, churn, profit margin, A/B test and more. Copy, paste, done.', path: '/embed/', body, scripts: '<script src="/app.js"></script>' });
+  return layout({ title: `Free Embeddable Marketing Calculator Widgets - ${NAME}`, desc: 'Free calculator widgets you can embed on any website: ROAS, CPA, affiliate EPC, LTV, CAC, churn, profit margin, A/B test and more. Copy, paste, done.', path: '/embed/', body, scripts: '<script src="/app.js"></script>' });
 }
 
 function home() {
@@ -262,7 +262,7 @@ const pages = {
 <p>Every tool follows three rules: it is free with no signup, it runs entirely in your browser, and it explains the formula and what the result means for your business.</p>
 <p>The site is supported by display advertising. We also run <a href="${AUDIT_URL}">Traffic Goat</a>, an affiliate program audit service - some tools link to it where it is relevant.</p>
 <p>Spotted a bug or want a tool we do not have? <a href="/contact/">Get in touch</a>.</p>`),
-  '/contact/': staticPage('/contact/', 'Contact', 'Contact the GrowthMath team.', `
+  '/contact/': staticPage('/contact/', 'Contact', 'Contact the GrowthMath team with questions, bug reports, tool requests or partnership ideas. We read every message and usually reply within two business days.', `
 <p>Questions, bug reports, tool requests or partnership ideas - email us at <a href="mailto:${EMAIL}">${EMAIL}</a>. We read everything and usually reply within two business days.</p>`),
   '/privacy/': staticPage('/privacy/', 'Privacy Policy', 'GrowthMath privacy policy: what data is collected, cookies, Google AdSense advertising and our use of YouTube API Services.', `
 <p><i>Last updated: ${new Date().toISOString().slice(0, 10)}</i></p>
@@ -290,7 +290,7 @@ const pages = {
 <p><b>Revoking access and deletion:</b> the channel owner can revoke the tool's access at any time from the <a href="https://myaccount.google.com/connections" rel="noopener">Google security settings page</a> (Third-party connections). When access is revoked, or on request to <a href="mailto:${EMAIL}">${EMAIL}</a>, the stored token is deleted within 7 days.</p>
 <h2>Contact</h2>
 <p>Privacy questions: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`),
-  '/affiliate-link-checker-extension/': layout({ title: 'Affiliate Link Checker - Free Chrome Extension to Audit Affiliate Links', desc: 'Free Chrome extension that finds every affiliate link on a page, names the network and tracking ID, flags links missing rel="sponsored" and checks for an FTC disclosure. Export to CSV.', path: '/affiliate-link-checker-extension/', schema: [
+  '/affiliate-link-checker-extension/': layout({ title: 'Affiliate Link Checker - Free Chrome Extension', desc: 'Free Chrome extension that finds every affiliate link on a page, names the network and tracking ID, flags missing rel="sponsored" and checks the disclosure.', path: '/affiliate-link-checker-extension/', schema: [
     { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Affiliate Link Checker by GrowthMath', applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome, Microsoft Edge', url: SITE + '/affiliate-link-checker-extension/', sameAs: ['https://microsoftedge.microsoft.com/addons/detail/bdlaafcgjfohnccmbdlgkeagohmoinjl'], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: EXT_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
     body: `
@@ -321,7 +321,7 @@ ${table(['You see', 'What it means', 'What to do'], [['Red "no rel" tag', 'The l
 <h2>Frequently asked questions</h2><div class="faq">${EXT_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 </article>
 ${signup('extension')}` }),
-  '/terms/': staticPage('/terms/', 'Terms of Use', 'GrowthMath terms of use.', `
+  '/terms/': staticPage('/terms/', 'Terms of Use', 'GrowthMath terms of use: free calculators provided as-is, results are estimates and not financial, legal or tax advice, plus fair-use rules for the site.', `
 <p>The tools on GrowthMath are provided free of charge, as-is, for general information and planning. Results are estimates based on the numbers you enter and standard formulas; they are not financial, legal or tax advice. Always verify important decisions with your own data and, where appropriate, a qualified professional.</p>
 <p>We may change or remove tools at any time. By using the site you agree not to misuse it, attempt to disrupt it, or scrape it at scale.</p>
 <h2>Videos and YouTube</h2>
