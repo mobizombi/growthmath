@@ -1052,6 +1052,7 @@ ${table(['Type of page or business', 'Typical conversion rate'], [['E-commerce s
   // ---------------------------------------------------------------- Break-even point
   {
     slug: 'break-even-point-calculator',
+    added: '2026-10-14',
     cat: 'ecom',
     name: 'Break-Even Point Calculator',
     short: 'Units and revenue you need to cover fixed costs - and to hit a profit goal.',
@@ -1111,6 +1112,7 @@ ${table(['Price', 'Contribution per unit', 'Break-even units'], [['$45', '$15', 
   // ---------------------------------------------------------------- Email list growth
   {
     slug: 'email-list-growth-calculator',
+    added: '2026-10-14',
     cat: 'creator',
     name: 'Email List Growth Calculator',
     short: 'Project your list size from sign-ups and churn - and find its ceiling.',
@@ -1164,6 +1166,7 @@ ${table(['Change', 'New ceiling', 'Effect'], [['Baseline: 600/month, 2% churn', 
   // ---------------------------------------------------------------- Discount
   {
     slug: 'discount-calculator',
+    added: '2026-10-14',
     cat: 'ecom',
     name: 'Discount Profit Calculator',
     short: 'How many more sales a discount needs just to keep the same profit.',
@@ -1214,5 +1217,82 @@ ${table(['Discount', '30% margin', '40% margin', '50% margin', '60% margin'], [[
       ['Does this include fixed costs?', 'No. It compares gross profit (price minus unit cost), which is the right view for a short promotion where fixed costs do not change.'],
     ],
     related: ['profit-margin-calculator', 'break-even-point-calculator', 'shopify-profit-calculator'],
+  },
+  // ---------------------------------------------------------------- Revenue goal planner (Q-132, Dec 2026)
+  {
+    slug: 'revenue-goal-planner',
+    cat: 'ecom',
+    added: '2026-12-29',
+    noEmbedHub: true, // /embed/ hub is GSC-ledger locked to 15 Jan 2027 - list it there after the read
+    name: '2027 Revenue Goal Planner',
+    short: 'Turn a yearly revenue goal into monthly and weekly traffic, conversion and order targets.',
+    title: '2027 Revenue Goal Planner - Monthly & Weekly Targets',
+    desc: 'Free 2027 revenue goal planner: turn a yearly target into monthly and weekly revenue, orders and visitors, and see which lever closes the gap.',
+    h1: '2027 Revenue Goal Planner',
+    lede: 'Start from the number you want to hit in 2027 and work backwards to the monthly and weekly targets for traffic, conversion rate and average order value.',
+    tool: `<div>
+<div class="row2">${f('goal', 'Revenue goal for 2027', '240000', { pre: '$' })}${f('last', 'Revenue in 2026 (optional)', '180000', { pre: '$' })}</div>
+<div class="row2">${f('aov', 'Average order value', '80', { pre: '$', hint: 'Revenue / orders. For lead gen, use the value of one lead or sale.' })}${f('cr', 'Conversion rate', '2', { suf: '%', hint: 'Orders / visitors (sessions).' })}</div>
+${f('vis', 'Visitors per month now (optional)', '9000', { hint: 'Your current monthly sessions. Fills in the gap and the three levers below.' })}
+</div>
+<div class="out">
+<div class="big-label">Monthly revenue target</div><div class="big" id="o_m">-</div>
+<div class="stats">${stat('o_w', 'Weekly revenue target')}${stat('o_g', 'Growth vs 2026')}${stat('o_om', 'Orders per month')}${stat('o_ow', 'Orders per week')}${stat('o_vm', 'Visitors needed per month')}${stat('o_vw', 'Visitors needed per week')}${stat('o_now', 'Monthly revenue now')}${stat('o_gap', 'Monthly gap to close')}</div>
+<div class="big-label" style="margin-top:14px">Close the gap with one lever (the other two stay as they are)</div>
+<div class="stats">${stat('o_lv', 'Traffic only: visitors per month')}${stat('o_lc', 'Conversion only: rate needed')}${stat('o_la', 'Order value only: AOV needed')}${stat('o_lb', 'All three, evenly: each lever up')}</div>
+<div class="verdict" id="o_v"></div></div>`,
+    js: `live(() => {
+  const Y = num('goal'), L = num('last'), a = num('aov'), c = num('cr') / 100, V = num('vis');
+  if (!ok(Y) || Y <= 0) return;
+  const m = Y / 12, w = Y / 52;
+  set('o_m', money(m, 0)); set('o_w', money(w, 0));
+  if (ok(L) && L > 0) set('o_g', (Y >= L ? '+' : '') + pct((Y / L - 1) * 100, 1));
+  if (!ok(a) || a <= 0) return;
+  set('o_om', fnum(Math.ceil(m / a), 0)); set('o_ow', fnum(Math.ceil(w / a), 0));
+  if (!ok(c) || c <= 0 || c > 1) { if (c > 1) set('o_v', 'A conversion rate above 100% is not possible - check the number.'); return; }
+  set('o_vm', fnum(Math.ceil(m / a / c), 0)); set('o_vw', fnum(Math.ceil(w / a / c), 0));
+  if (!ok(V) || V <= 0) { set('o_v', 'You need about ' + fnum(Math.ceil(m / a / c), 0) + ' visitors a month at ' + pct(c * 100, 2) + ' conversion and ' + money(a) + ' per order. Add your current monthly visitors to see the gap.'); return; }
+  const now = V * c * a, gap = m - now;
+  set('o_now', money(now, 0)); set('o_gap', money(Math.max(gap, 0), 0));
+  if (gap <= 0) { set('o_v', 'At your current traffic, conversion and order value you already make ' + money(now, 0) + ' a month - at or above this goal. Set a bigger one.'); return; }
+  const r = m / now, k = Math.cbrt(r) - 1;
+  set('o_lv', fnum(Math.ceil(V * r), 0)); set('o_la', money(a * r));
+  set('o_lc', c * r <= 1 ? pct(c * r * 100, 2) : 'over 100%');
+  set('o_lb', '+' + pct(k * 100, 1));
+  set('o_v', 'You are ' + money(gap, 0) + ' a month short (' + pct((r - 1) * 100, 1) + ' more revenue). Any single lever has to rise ' + pct((r - 1) * 100, 1) + '; split across all three, each only has to rise about ' + pct(k * 100, 1) + ' - for example ' + fnum(Math.ceil(V * (1 + k)), 0) + ' visitors, ' + pct(c * (1 + k) * 100, 2) + ' conversion and ' + money(a * (1 + k)) + ' per order.');
+});`,
+    content: `
+<h2>How the planner works</h2>
+<div class="formula">Monthly target = Yearly goal / 12; Weekly target = Yearly goal / 52</div>
+<div class="formula">Orders needed = Revenue target / Average order value</div>
+<div class="formula">Visitors needed = Orders needed / Conversion rate</div>
+<div class="formula">Revenue = Visitors x Conversion rate x Average order value</div>
+<p>Revenue is the product of three numbers, so a goal is never just "more sales". It is more visitors, a higher share of them buying, a bigger order, or a mix. The planner shows the target for each and what it takes to get there from where you are now.</p>
+<h2>Worked example</h2>
+<p>A store made $180,000 in 2026 and wants $240,000 in 2027, a 33.3% increase. That is <b>$20,000 a month</b> or about <b>$4,615 a week</b>. At an $80 average order it needs 250 orders a month, and at a 2% conversion rate that means <b>12,500 visitors a month</b>.</p>
+<p>Today it gets 9,000 visitors a month, which at 2% and $80 is $14,400. The gap is $5,600 a month, or 38.9% more revenue. With one lever, that means 12,500 visitors, or a 2.78% conversion rate, or a $111.11 average order - each a 38.9% jump. Split across all three, each lever only has to rise about 11.6%: roughly 10,042 visitors, 2.23% conversion and $89.26 per order.</p>
+<h2>Why spreading the work is easier</h2>
+<p>Because the three levers multiply, small gains compound. Three 11.6% improvements produce the same 38.9% revenue lift as one 38.9% improvement, and an 11.6% gain is usually far more realistic on each front:</p>
+${table(['Lift on each of the 3 levers', 'Total revenue lift'], [['5%', '15.8%'], ['10%', '33.1%'], ['15%', '52.1%'], ['20%', '72.8%']])}
+<p>Traffic usually costs money or time (ads, content, partners). Conversion and order value often move with cheaper changes: a clearer offer, faster pages, bundles, a free-shipping threshold. Size each change with the <a href="/conversion-rate-calculator/">conversion rate calculator</a> before you commit a budget.</p>
+<h2>Turn the yearly number into a 2027 plan</h2>
+<ol><li><b>Set the goal from a base.</b> Start from 2026 revenue and pick a growth rate you can defend. A goal with no link to last year is a wish.</li>
+<li><b>Allow for seasonality.</b> Dividing by 12 assumes flat months. If November and December are usually a quarter of your year, give those months bigger targets and the quiet months smaller ones, with the same yearly total.</li>
+<li><b>Pick the cheapest lever first.</b> Test conversion and order value before you buy more traffic, then scale traffic into the better funnel.</li>
+<li><b>Check the cost side.</b> More revenue only helps if each order still makes money. Use the <a href="/break-even-cpa-calculator/">break-even CPA calculator</a> for paid traffic and the <a href="/profit-margin-calculator/">profit margin calculator</a> for price changes.</li>
+<li><b>Review weekly, adjust monthly.</b> The weekly target is your early warning. Two weak weeks in a row is the moment to change something, not the end of the quarter.</li></ol>
+<h2>Common goal-setting mistakes</h2>
+<ul><li><b>Mixing revenue and profit.</b> This planner works in revenue. A revenue goal reached with heavy discounts can leave you with less profit than last year - see the <a href="/discount-calculator/">discount calculator</a>.</li>
+<li><b>Using a blended conversion rate.</b> Paid, organic, email and affiliate traffic convert very differently. If one channel will drive most of the growth, plan with that channel's rate.</li>
+<li><b>Ignoring returns and refunds.</b> If 8% of revenue comes back, aim about 8% higher so net revenue still hits the goal.</li>
+<li><b>Forgetting repeat customers.</b> If many orders come from returning buyers, part of 2027 revenue is already on its way. Measure it with the <a href="/customer-ltv-calculator/">customer LTV calculator</a>.</li></ul>
+<p class="small muted">The planner is a planning aid based on the numbers you enter. It is not a forecast or financial advice.</p>`,
+    faq: [
+      ['How do I break a yearly revenue goal into monthly targets?', 'Divide the yearly goal by 12 for a flat monthly target, or weight the months by your usual seasonality so the total still adds up to the yearly goal. Divide by 52 for a weekly target.'],
+      ['How many visitors do I need to hit my revenue goal?', 'Divide the revenue target by your average order value to get orders, then divide orders by your conversion rate. At $20,000 a month, an $80 order and a 2% conversion rate, you need 12,500 visitors a month.'],
+      ['Is it better to grow traffic, conversion rate or order value?', 'Revenue is the product of all three, so small gains on each compound. Three 10% improvements give about a 33% revenue lift. Conversion and order value are often cheaper to move than traffic, so test them first.'],
+      ['Does the planner include profit or costs?', 'No. It plans revenue. Check that each extra order is still profitable with a break-even CPA or profit margin calculation.'],
+    ],
+    related: ['conversion-rate-calculator', 'break-even-point-calculator', 'profit-margin-calculator'],
   },
 ];

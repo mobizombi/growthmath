@@ -169,7 +169,7 @@ if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);window.
 }
 
 function embedHub() {
-  const rows = tools.map((t) => `<div class="embed-item"><h3><a href="/${t.slug}/">${esc(t.name)}</a></h3><p>${esc(t.short)}</p>${embedBox(t)}</div>`).join('');
+  const rows = tools.filter((t) => !t.noEmbedHub).map((t) => `<div class="embed-item"><h3><a href="/${t.slug}/">${esc(t.name)}</a></h3><p>${esc(t.short)}</p>${embedBox(t)}</div>`).join('');
   const body = `
 <div class="crumbs"><a href="/">Home</a> / Embed</div>
 <h1>Free calculator widgets for your website</h1>
@@ -189,6 +189,8 @@ function embedHub() {
 }
 
 function home() {
+  const planner = bySlug['revenue-goal-planner'];
+  const latest = tools.filter((t) => t.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4); // auto-updating: give each new tool an added date
   const sections = Object.entries(categories).map(([k, label]) => {
     const list = tools.filter((t) => t.cat === k);
     return list.length ? `<h3 class="cat-h" id="${k}">${label}</h3><div class="grid">${list.map(card).join('')}</div>` : '';
@@ -197,6 +199,8 @@ function home() {
 <section class="hero"><h1>The numbers behind your marketing, calculated in seconds.</h1>
 <p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Everything runs in your browser - your data never leaves your device.</p></section>
 <a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>New: free Affiliate Link Checker for Chrome</strong><p>See every affiliate link on a page - network, tracking ID, rel="sponsored" and disclosure - in one click.</p></div><span class="btn">Get the extension</span></a>
+${planner ? `<a class="cta ext-promo" href="/${planner.slug}/"><div><strong>New: the 2027 Revenue Goal Planner</strong><p>Turn your 2027 revenue goal into monthly and weekly targets for traffic, conversion and order value.</p></div><span class="btn">Plan 2027</span></a>` : ''}
+${latest.length ? `<h3 class="cat-h" id="new">New on GrowthMath</h3><div class="grid">${latest.map(card).join('')}</div>` : ''}
 <div id="tools">${sections}</div>
 ${signup('home')}
 <h3 class="cat-h" id="guides">Guides</h3><div class="grid">${guides.map(guideCard).join('')}</div>
