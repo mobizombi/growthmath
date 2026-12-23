@@ -1295,4 +1295,78 @@ ${table(['Lift on each of the 3 levers', 'Total revenue lift'], [['5%', '15.8%']
     ],
     related: ['conversion-rate-calculator', 'break-even-point-calculator', 'profit-margin-calculator'],
   },
+  // ---------------------------------------------------------------- Ad budget calculator (Q-143, Dec 2026)
+  {
+    slug: 'ad-budget-calculator',
+    cat: 'ads',
+    added: '2026-12-30',
+    noEmbedHub: true, // /embed/ hub is GSC-ledger locked to 15 Jan 2027 - list it there after the read
+    cta: true,
+    name: 'Ad Budget Calculator',
+    short: 'Work back from a revenue goal to the ad budget, clicks and CPA you need - and check it still makes a profit.',
+    title: 'Ad Budget Calculator - Spend Needed for a Revenue Goal',
+    desc: 'Free ad budget calculator: turn a monthly revenue goal into the ad spend, clicks and CPA you need, and check it against your break-even CPA and ROAS.',
+    h1: 'Ad Budget Calculator',
+    lede: 'Start from the revenue you want from ads, then see the budget it takes - and whether that budget makes money or just buys revenue.',
+    tool: `<div>
+<div class="row2">${f('goal', 'Monthly revenue goal from ads', '30000', { pre: '$' })}${f('aov', 'Average order value', '75', { pre: '$' })}</div>
+<div class="row2">${f('mg', 'Gross margin', '40', { suf: '%', hint: 'Revenue minus product, shipping and fees, as % of revenue.' })}${f('cr', 'Conversion rate', '2.5', { suf: '%', hint: 'Orders / ad clicks on the pages ads send to.' })}</div>
+<div class="row2">${f('cpc', 'Cost per click', '0.60', { pre: '$' })}${f('tp', 'Target profit after ads', '10', { suf: '%', hint: '% of revenue you want left after ad spend.' })}</div>
+</div>
+<div class="out">
+<div class="big-label">Monthly ad budget needed</div><div class="big" id="o_b">-</div>
+<div class="stats">${stat('o_d', 'Daily budget (30-day month)')}${stat('o_o', 'Orders per month')}${stat('o_c', 'Clicks per month')}${stat('o_p', 'Profit after ads')}${stat('o_cpa', 'Your CPA')}${stat('o_be', 'Break-even CPA')}${stat('o_t', 'Target CPA')}${stat('o_mc', 'Max CPC for target profit')}${stat('o_r', 'Your ROAS')}${stat('o_ber', 'Break-even ROAS')}</div>
+<div class="verdict" id="o_v"></div></div>`,
+    js: `live(() => {
+  const G = num('goal'), a = num('aov'), m = num('mg') / 100, c = num('cr') / 100, k = num('cpc'), t = num('tp') / 100;
+  if (!ok(G, a, c, k) || G <= 0 || a <= 0 || c <= 0 || k <= 0) return;
+  if (c > 1) { set('o_v', 'A conversion rate above 100% is not possible - check the number.'); return; }
+  const orders = G / a, clicks = orders / c, B = clicks * k, cpa = k / c;
+  set('o_b', money(B, 0)); set('o_d', money(B / 30, 0));
+  set('o_o', fnum(Math.ceil(orders), 0)); set('o_c', fnum(Math.ceil(clicks), 0));
+  set('o_cpa', money(cpa)); set('o_r', fnum(G / B) + 'x');
+  if (!ok(m) || m <= 0 || m > 1) { set('o_v', 'Add your gross margin to see break-even CPA, ROAS and profit.'); return; }
+  const be = a * m, tt = ok(t) ? t : 0, tc = a * (m - tt), P = G * m - B;
+  set('o_be', money(be)); set('o_ber', fnum(1 / m) + 'x'); set('o_p', money(P, 0));
+  set('o_t', tc > 0 ? money(tc) : '-'); set('o_mc', tc > 0 ? money(tc * c) : '-');
+  $('o_p').classList.toggle('bad', P < 0); $('o_cpa').classList.toggle('bad', cpa > be);
+  if (cpa > be) set('o_v', 'This budget loses money: each order costs ' + money(cpa) + ' in ads but only makes ' + money(be) + ' gross profit, so the month ends ' + money(-P, 0) + ' down. Bring CPC under ' + money(be * c) + ' or lift conversion above ' + pct(k / be * 100, 2) + ' before you scale.');
+  else if (Math.abs(P) < 0.5) set('o_v', 'Break-even: ad spend uses up all the gross profit, so the month ends at about $0. Any CPC under ' + money(be * c) + ' starts making money.');
+  else if (tc > 0 && cpa > tc) set('o_v', 'Profitable but below target: ' + money(P, 0) + ' a month after ads (' + pct(P / G * 100, 1) + ' of revenue vs your ' + pct(tt * 100, 0) + ' target). A CPC of ' + money(tc * c) + ' or less would hit the target.');
+  else if (tc > 0) set('o_v', 'On target: ' + money(P, 0) + ' a month after ads (' + pct(P / G * 100, 1) + ' of revenue). There is room to bid up to ' + money(tc * c) + ' per click and still hit ' + pct(tt * 100, 0) + '.');
+  else set('o_v', 'Your target profit is at or above your margin, so no ad spend can reach it. Lower the target or raise the margin.');
+});`,
+    content: `
+<h2>How the ad budget is calculated</h2>
+<div class="formula">Orders needed = Revenue goal / Average order value</div>
+<div class="formula">Clicks needed = Orders needed / Conversion rate</div>
+<div class="formula">Ad budget = Clicks needed x Cost per click</div>
+<div class="formula">Your CPA = Cost per click / Conversion rate</div>
+<div class="formula">Profit after ads = Revenue goal x Gross margin - Ad budget</div>
+<p>Most ad budgets are set the other way round: a number that feels affordable, then a hope about what it returns. Working back from the revenue goal shows the spend the goal really needs, and the margin check shows whether that spend leaves you any money.</p>
+<h2>Worked example</h2>
+<p>A store wants <b>$30,000 a month</b> from paid ads. Its average order is $75, gross margin 40%, and 2.5% of ad clicks buy. That is 400 orders and <b>16,000 clicks</b> a month.</p>
+<p>At a <b>$0.60 CPC</b> the budget is <b>$9,600 a month</b> (about $320 a day). Each order costs $24 in ads against $30 of gross profit, so the month ends <b>$2,400 ahead</b> - 8% of revenue, a little under a 10% target. Hitting 10% needs a CPC of about $0.56 or less.</p>
+<p>At a <b>$1.20 CPC</b> the same goal needs <b>$19,200</b>. Each order now costs $48 against $30 of gross profit, and the month ends <b>$7,200 down</b>. Same revenue, same orders - the difference is entirely the cost of a click.</p>
+${table(['Cost per click', 'Monthly budget', 'CPA', 'ROAS', 'Profit after ads'], [['$0.40', '$6,400', '$16.00', '4.69x', '$5,600'], ['$0.60', '$9,600', '$24.00', '3.13x', '$2,400'], ['$0.75', '$12,000', '$30.00', '2.5x', '$0'], ['$0.90', '$14,400', '$36.00', '2.08x', '-$2,400'], ['$1.20', '$19,200', '$48.00', '1.56x', '-$7,200']])}
+<p class="small muted">Same example: $30,000 goal, $75 order, 40% margin, 2.5% conversion. $0.75 is the break-even CPC: CPA equals the $30 gross profit per order and ROAS equals the 2.5x break-even ROAS.</p>
+<h2>Break-even CPA, target CPA and ROAS</h2>
+<p><b>Break-even CPA</b> is the gross profit on one order: pay that much in ads to get an order and you make nothing. <b>Target CPA</b> is lower by the profit you want to keep. <b>Break-even ROAS</b> is 1 divided by your margin - at 40% margin you need $2.50 of revenue for every $1 of ads. For repeat-purchase businesses, size the ceiling with lifetime value in the <a href="/break-even-cpa-calculator/">break-even CPA calculator</a>, and check live campaigns with the <a href="/roas-calculator/">ROAS calculator</a>.</p>
+<h2>Planning a Q1 ad budget</h2>
+<ol><li><b>Start from the goal, not the budget.</b> Take the paid-ads share of your plan - the <a href="/revenue-goal-planner/">revenue goal planner</a> turns a yearly target into a monthly one.</li>
+<li><b>Use last quarter's real CPC and conversion rate,</b> per channel. A blended conversion rate across email, organic and paid traffic is usually too optimistic for cold ad traffic.</li>
+<li><b>Expect January to differ from December.</b> Click prices and conversion rates often shift after the holidays, so check the first two weeks before committing the full quarter.</li>
+<li><b>Scale only while CPA stays under target.</b> CPC tends to rise as you buy more clicks. Re-run the numbers at the CPC you actually pay at the higher budget.</li>
+<li><b>Fix conversion before raising spend.</b> Moving conversion from 2.5% to 3% cuts the budget for the same revenue by a sixth. Test it with the <a href="/conversion-rate-calculator/">conversion rate calculator</a>.</li></ol>
+<h2>When paid clicks cost too much</h2>
+<p>If the break-even CPC is below what your market charges, buying more clicks will not fix it. The options are a better margin, a higher order value, a better-converting page - or channels you pay only when a sale happens, such as affiliates and partners, where the CPA is fixed by the commission you set. Compare a commission payout with your break-even CPA using the <a href="/affiliate-commission-calculator/">affiliate commission calculator</a>.</p>
+<p class="small muted">The calculator is a planning aid based on the numbers you enter. It is not a forecast or financial advice.</p>`,
+    faq: [
+      ['How do I calculate an ad budget from a revenue goal?', 'Divide the revenue goal by your average order value to get orders, divide orders by your conversion rate to get clicks, and multiply clicks by your cost per click. At $30,000, a $75 order, 2.5% conversion and a $0.60 CPC, that is $9,600 a month.'],
+      ['How much should I spend on ads per month?', 'Enough to reach the revenue goal while your cost per order stays under your target CPA. If the budget the goal needs would push CPA above your gross profit per order, the goal is not profitable at current click prices and conversion rate.'],
+      ['What is a good ROAS?', 'There is no single number. Your break-even ROAS is 1 divided by your gross margin, so 2.5x at a 40% margin and 4x at 25%. A good ROAS is one comfortably above your own break-even.'],
+      ['Should I use daily or monthly budgets?', 'Plan monthly, set daily. Divide the monthly budget by 30 for a daily cap, then review weekly against CPA rather than spend.'],
+    ],
+    related: ['break-even-cpa-calculator', 'roas-calculator', 'revenue-goal-planner'],
+  },
 ];
