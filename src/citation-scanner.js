@@ -88,7 +88,7 @@
     pages = pages || [];
     if (!pages.length) return '<div class="cite-break"><b>' + esc(title) + '</b><p class="small muted">None in this scan.</p></div>';
     return '<div class="cite-break"><b>' + esc(title) + ' (' + pages.length + ')</b><ul>' + pages.map(function (p) {
-      return '<li><a href="' + esc(p.url) + '" rel="noopener noreferrer" target="_blank">' + esc(p.title || p.url) + '</a><span class="small muted"> — ' + esc(p.reason || '') + '</span></li>';
+      return '<li><a href="' + esc(p.url) + '" rel="noopener noreferrer" target="_blank">' + esc(p.title || p.url) + '</a><span class="small muted"> - ' + esc(p.reason || '') + '</span></li>';
     }).join('') + '</ul></div>';
   }
 

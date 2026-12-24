@@ -374,7 +374,7 @@ function citationScannerPage() {
   const related = ['serp-snippet-preview', 'utm-builder', 'affiliate-link-checker'].map((s) => bySlug[s]).filter(Boolean).map(card).join('');
   const body = `
 <div class="crumbs"><a href="/">Home</a> / <a href="/#seo">${categories.seo}</a> / CiteReach AI Citation Gap Scanner</div>
-<h1>CiteReach — AI Citation Gap Scanner</h1>
+<h1>CiteReach: AI Citation Gap Scanner</h1>
 <p class="lede">Find the comparison pages that already recommend your competitors and leave your brand out. CiteReach, by GrowthMath, checks live pages, shows a public contact when it finds one, and drafts a 3-sentence pitch.</p>
 <section class="tool single cite-tool" id="scanner">
 <form id="scan-form">
@@ -425,7 +425,7 @@ ${signup('ai-citation-scanner')}
 <h2>Related tools</h2><div class="grid">${related}</div>
 ${adUnit()}`;
   const schema = [
-    { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'CiteReach — AI Citation Gap Scanner', url: SITE + path, description: 'Find comparison pages that cite competitors and leave your brand out, with contacts and a 3-sentence pitch.', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } },
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'CiteReach: AI Citation Gap Scanner', url: SITE + path, description: 'Find comparison pages that cite competitors and leave your brand out, with contacts and a 3-sentence pitch.', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: CITE_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },

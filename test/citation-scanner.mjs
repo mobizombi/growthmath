@@ -25,6 +25,8 @@ need(html.includes('https://growthmath.io/ai-citation-scanner/'), 'canonical mis
 need(html.includes('hello@growthmath.io'), 'GrowthMath contact email missing');
 need(!html.includes('citereach.com'), 'page must not use citereach.com');
 need(!html.includes('trafficgoat.com'), 'page must not link trafficgoat.com');
+need(!html.includes('\u2014') && !html.includes('&mdash;') && !html.includes('\\u2014'), 'scanner page must not use em dashes');
+need(html.includes('CiteReach: AI Citation Gap Scanner'), 'scanner H1 should use a colon, not an em dash');
 
 need(home.includes('href="/ai-citation-scanner/"'), 'homepage missing scanner link');
 need(home.includes('CiteReach AI Citation Gap Scanner'), 'homepage missing scanner card or promo');
@@ -37,6 +39,8 @@ need(js.includes('brandName') && js.includes('competitors'), 'scan request field
 need(js.includes('Open CiteReach'), 'fallback button missing');
 need(js.includes('Copy 3-sentence pitch'), 'pitch copy missing');
 need(!js.includes('citereach.com') && !js.includes('trafficgoat.com'), 'scanner JS has a forbidden host or email');
+need(!js.includes('\u2014') && !js.includes('&mdash;') && !js.includes('\\u2014'), 'scanner JS must not use em dashes');
+need(!home.includes('\u2014') && !home.includes('&mdash;'), 'homepage scanner copy must not use em dashes');
 
 if (fails.length) {
   console.error(fails.join('\n'));
