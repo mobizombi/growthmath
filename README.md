@@ -14,7 +14,7 @@
 - Double duty: affiliate-program tools carry a soft CTA to the Traffic Goat audit (UTM `utm_source=growthmath`).
 - Everything client-side: no backend, no hosting cost, GitHub Pages.
 
-## Tools (15)
+## Tools (16)
 | Slug | Tool | Origin |
 |---|---|---|
 | roas-calculator | ROAS + break-even ROAS | new |
@@ -32,6 +32,7 @@
 | churn-rate-calculator | Customer + MRR churn, NRR, lifetime | 2026-10-06 |
 | shopify-profit-calculator | Profit per order, net margin, break-even ROAS | 2026-10-06 |
 | youtube-earnings-calculator | Ad revenue from views x RPM + sponsors | 2026-10-06 |
+| ai-citation-scanner | CiteReach AI citation gap scanner (live scan + verified samples) | 2026-12-24 |
 
 **2026-10-06 content pass (AdSense "low value content" risk):** every tool page got worked examples, mistakes and extra FAQs via `src/extra.mjs` (merged in build), and a `/guides/` section (`src/guides.mjs`, Article + FAQ schema) with 5 guides linked both ways with the tools. Tests: 28 cases.
 
