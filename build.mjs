@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { tools, categories } from './src/tools.mjs';
 import { extra } from './src/extra.mjs';
 import { guides } from './src/guides.mjs';
+import { sampleReports, scanPresets } from './src/citation-samples.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://growthmath.io').replace(/\/$/, '');
 const HOST = new URL(SITE).hostname;
@@ -67,10 +68,10 @@ ${ADSENSE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/
 ${schema.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n')}
 </head><body>
 <header class="site-head"><div class="wrap"><a class="logo" href="/"><span class="logo-mark">g/m</span>${NAME}</a>
-<nav><a href="/#tools">All tools</a><a href="/guides/">Guides</a><a class="nav-ext" href="/affiliate-link-checker-extension/">Extension</a><a href="/about/">About</a></nav></div></header>
+<nav><a href="/#tools">All tools</a><a class="nav-scan" href="/ai-citation-scanner/">Citation scanner</a><a href="/guides/">Guides</a><a class="nav-ext" href="/affiliate-link-checker-extension/">Extension</a><a href="/about/">About</a></nav></div></header>
 <main class="wrap">${body}</main>
 <footer class="site-foot"><div class="wrap"><div><b>${NAME}</b> - free calculators for marketers, affiliates and store owners. &copy; ${YEAR}</div>
-<div><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="https://www.youtube.com/@growthmath-io" rel="noopener">GrowthMath on YouTube</a><a href="/embed/">Embed our calculators</a><a href="/affiliate-link-checker-extension/">Chrome extension</a></div></div></footer>
+<div><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/ai-citation-scanner/">Citation scanner</a><a href="https://www.youtube.com/@growthmath-io" rel="noopener">GrowthMath on YouTube</a><a href="/embed/">Embed our calculators</a><a href="/affiliate-link-checker-extension/">Chrome extension</a></div></div></footer>
 ${scripts}
 ${SIGNUP_TO ? `<script>document.querySelectorAll('.signup-form').forEach(function(f){var m=f.querySelector('.signup-msg'),b=f.querySelector('button');
 if(/[?&]subscribed=1/.test(location.search))m.textContent='Thanks - you are on the list.';
@@ -189,14 +190,17 @@ function embedHub() {
 }
 
 function home() {
+  const citationCard = `<a class="card" href="/ai-citation-scanner/"><span class="tag">${categories.seo}</span><b>CiteReach AI Citation Gap Scanner</b><span>Find comparison pages that cite competitors and leave your brand out.</span></a>`;
   const sections = Object.entries(categories).map(([k, label]) => {
     const list = tools.filter((t) => t.cat === k);
-    return list.length ? `<h3 class="cat-h" id="${k}">${label}</h3><div class="grid">${list.map(card).join('')}</div>` : '';
+    const extraCards = k === 'seo' ? citationCard : '';
+    return list.length || extraCards ? `<h3 class="cat-h" id="${k}">${label}</h3><div class="grid">${list.map(card).join('')}${extraCards}</div>` : '';
   }).join('');
   const body = `
 <section class="hero"><h1>The numbers behind your marketing, calculated in seconds.</h1>
-<p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Everything runs in your browser - your data never leaves your device.</p></section>
-<a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>New: free Affiliate Link Checker for Chrome</strong><p>See every affiliate link on a page - network, tracking ID, rel="sponsored" and disclosure - in one click.</p></div><span class="btn">Get the extension</span></a>
+<p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Calculator inputs stay in your browser. The citation scanner sends only the scan fields you enter.</p></section>
+<a class="cta ext-promo" href="/ai-citation-scanner/"><div><strong>New: CiteReach AI Citation Gap Scanner</strong><p>Find comparison pages that recommend your competitors and leave your brand out - with contacts and a 3-sentence pitch.</p></div><span class="btn">Scan citation gaps</span></a>
+<a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>Free Affiliate Link Checker for Chrome</strong><p>See every affiliate link on a page - network, tracking ID, rel="sponsored" and disclosure - in one click.</p></div><span class="btn">Get the extension</span></a>
 <div id="tools">${sections}</div>
 ${signup('home')}
 <h3 class="cat-h" id="guides">Guides</h3><div class="grid">${guides.map(guideCard).join('')}</div>
@@ -204,10 +208,10 @@ ${adUnit()}
 <article class="content narrow">
 <h2>Why GrowthMath?</h2>
 <p>Most marketing decisions come down to a handful of formulas: what a click is worth, what a customer is worth, and how much you can afford to pay for either. These tools put those formulas in one place, explain the math behind each one, and tell you what the result means - not just the number.</p>
-<ul><li><b>Free and no signup.</b> Open a tool and use it.</li><li><b>Private.</b> Calculations run locally in your browser. Uploaded files are never sent to a server.</li><li><b>Explained.</b> Every tool shows its formula, benchmarks and common mistakes.</li></ul>
+<ul><li><b>Free and no signup.</b> Open a tool and use it.</li><li><b>Private calculators.</b> Calculations run locally in your browser. Uploaded files are never sent to a server. A live citation scan sends only the brand, domain, competitors and buyer query you enter.</li><li><b>Explained.</b> Every tool shows its formula, benchmarks and common mistakes.</li></ul>
 </article>`;
   const schema = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/' }];
-  return layout({ title: `${NAME} - Free Marketing, Ads & Affiliate Calculators`, desc: 'Free calculators for marketers: ROAS, CPA, affiliate EPC, LTV, CAC, churn, Shopify profit, YouTube earnings, profit margin, UTM builder and A/B test significance.', path: '/', body, schema });
+  return layout({ title: `${NAME} - Free Marketing, Ads & Affiliate Calculators`, desc: 'Free calculators for marketers: ROAS, CPA, affiliate EPC, LTV, CAC, churn, Shopify profit, YouTube earnings, UTM builder, A/B tests and an AI citation gap scanner.', path: '/', body, schema });
 }
 
 function guidePage(g) {
@@ -259,7 +263,7 @@ const table = (head, rows) => `<div class="tscroll"><table class="t"><tr>${head.
 const pages = {
   '/about/': staticPage('/about/', 'About GrowthMath', 'About GrowthMath, a collection of free calculators for marketers, affiliates and online store owners.', `
 <p>GrowthMath is a small collection of free calculators for people who buy traffic, run affiliate programs or sell online. It is built by people who work hands-on in affiliate marketing, paid acquisition and conversion optimisation.</p>
-<p>Every tool follows three rules: it is free with no signup, it runs entirely in your browser, and it explains the formula and what the result means for your business.</p>
+<p>Every calculator follows three rules: it is free with no signup, it runs entirely in your browser, and it explains the formula and what the result means for your business. The <a href="/ai-citation-scanner/">CiteReach AI Citation Gap Scanner</a> is the exception: a live scan sends the brand, domain, competitors and buyer query you enter to the CiteReach checker.</p>
 <p>The site is supported by display advertising. We also run <a href="${AUDIT_URL}">Traffic Goat</a>, an affiliate program audit service - some tools link to it where it is relevant.</p>
 <p>Spotted a bug or want a tool we do not have? <a href="/contact/">Get in touch</a>.</p>`),
   '/contact/': staticPage('/contact/', 'Contact', 'Contact the GrowthMath team with questions, bug reports, tool requests or partnership ideas. We read every message and usually reply within two business days.', `
@@ -268,6 +272,8 @@ const pages = {
 <p><i>Last updated: ${new Date().toISOString().slice(0, 10)}</i></p>
 <h2>Calculations and uploaded files</h2>
 <p>All calculators run locally in your browser. The numbers you type and any files you upload (for example a CSV in the Dormant Affiliate Finder) are processed on your device and are never sent to or stored on our servers.</p>
+<h2>AI citation scanner</h2>
+<p>The <a href="/ai-citation-scanner/">CiteReach AI Citation Gap Scanner</a> is different from the calculators. When you run a live scan, the brand name, website domain, competitor names and buyer query you enter are sent to the CiteReach service so it can search public comparison pages and check them. Sample reports on that page stay in your browser. If you request a full report or the $299 pilot, we collect the name, work email, domain and notes you submit so we can follow up. Questions: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
 <h2>Advertising and cookies</h2>
 <p>We use Google AdSense to show ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</p>
 <p>You can opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" rel="nofollow noopener">Google Ads Settings</a>, or opt out of some third-party vendors' use of cookies at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info</a>. Learn more about <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites that use its services</a>.</p>
@@ -331,12 +337,116 @@ ${signup('extension')}` }),
 <p>Questions about these terms: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`),
 };
 
+const CITE_FAQ = [
+  ['What is an AI citation gap?', 'A verified gap is a live comparison or alternatives page that names at least one of your competitors and mentions your brand zero times. Those pages are the ones buyers, Google and AI answers already use.'],
+  ['What should I type as the buyer query?', "Type a buyer search such as 'Surfer SEO alternatives' or 'best cold email software', not your own domain or brand name. The scanner looks for pages that rank for that buying decision."],
+  ['Is the scanner free?', 'Yes. A free live scan shows the first 5 verified gap pages, with CSV and Markdown export. If more gaps are found, the rest stay behind the full-report or $299 pilot request.'],
+  ['Does a live scan stay in my browser?', 'No. Unlike the calculators, a live scan sends the brand, domain, competitors and buyer query to CiteReach so it can fetch public pages. Sample reports on this page do not need a live scan.'],
+  ['What if the live scan cannot run?', 'If the CiteReach backend is private or the request fails, this page shows a clear message, a button to open the CiteReach app, and the verified Smartlead, Tidio and Fillout sample reports.'],
+];
+
+function citeContact(gap) {
+  const c = gap.contact || {};
+  const bits = [];
+  if (c.email) bits.push(`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`);
+  if (c.contactUrl) bits.push(`<a href="${esc(c.contactUrl)}" rel="noopener noreferrer" target="_blank">${esc(c.label || 'Editorial contact')}</a>`);
+  if (!bits.length) bits.push(`<span class="muted">${esc(c.label || 'No public contact found')}</span>`);
+  return bits.join('<br>');
+}
+
+function citeSampleTable(report) {
+  const rows = report.gaps.map((gap, i) => `<tr>
+<td class="cite-page"><a href="${esc(gap.url)}" rel="noopener noreferrer" target="_blank">${esc(gap.title)}</a><div class="cite-url">${esc(gap.publisher)}</div></td>
+<td>${esc(gap.competitorsFound.join(', '))}</td>
+<td class="cite-contact">${citeContact(gap)}</td>
+<td><button class="btn ghost cite-copy" type="button" data-pitch="${i}">Copy 3-sentence pitch</button></td>
+</tr>`).join('');
+  return `<div class="cite-report-head"><div><h3>${esc(report.brandName)} · ${report.verifiedGapCount} verified gaps</h3>
+<p class="small muted">Query “${esc(report.query)}” · ${report.pagesChecked} pages checked · ${esc(report.searchSource)}</p></div>
+<div class="cite-actions"><button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>
+<p class="small muted">${esc(report.sampleNote)}</p>
+<div class="tscroll"><table class="res-table cite-table"><thead><tr><th>Page title + link</th><th>Competitors cited</th><th>Public contact / editorial link</th><th>Pitch</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function citationScannerPage() {
+  const path = '/ai-citation-scanner/';
+  const sample = sampleReports[0];
+  const related = ['serp-snippet-preview', 'utm-builder', 'affiliate-link-checker'].map((s) => bySlug[s]).filter(Boolean).map(card).join('');
+  const body = `
+<div class="crumbs"><a href="/">Home</a> / <a href="/#seo">${categories.seo}</a> / CiteReach AI Citation Gap Scanner</div>
+<h1>CiteReach — AI Citation Gap Scanner</h1>
+<p class="lede">Find the comparison pages that already recommend your competitors and leave your brand out. CiteReach, by GrowthMath, checks live pages, shows a public contact when it finds one, and drafts a 3-sentence pitch.</p>
+<section class="tool single cite-tool" id="scanner">
+<form id="scan-form">
+<div class="row2">
+<div class="field"><label for="brand">Brand name</label><input id="brand" type="text" value="" placeholder="Frase" autocomplete="organization"></div>
+<div class="field"><label for="domain">Website domain</label><input id="domain" type="text" value="" placeholder="frase.io" autocomplete="url"></div>
+</div>
+<div class="field"><label for="competitors">Competitors (comma-separated)</label><input id="competitors" type="text" value="" placeholder="Surfer SEO, Clearscope, MarketMuse"><div class="hint">Add 2 or 3 competitor names so the scan can verify who is cited.</div></div>
+<div class="field"><label for="query">Buyer query</label><input id="query" type="text" value="" placeholder="Surfer SEO alternatives"><div class="hint">Type a buyer search such as 'Surfer SEO alternatives', not your own domain.</div><div class="hint" id="query-live-hint" hidden></div></div>
+<p class="small muted">Try an example:</p>
+<div class="cite-presets">${scanPresets.map((p) => `<button class="btn ghost" type="button" data-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}</div>
+<button class="btn" id="scan-btn" type="submit">Scan citation gaps</button>
+</form>
+<div class="cite-progress" id="scan-progress" hidden></div>
+<p class="cite-note" id="scan-error" hidden></p>
+<div class="cite-fallback" id="scan-fallback" hidden></div>
+<div class="cite-report" id="live-report" hidden></div>
+</section>
+<section class="cite-lead" id="lead-box" hidden>
+<h2 id="lead-title">Get the full report</h2>
+<p class="small muted">Free scans show the first 5 verified gaps. Leave your details and we will follow up about the full report or the $299 one-time pilot. Questions: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+<form id="lead-form">
+<div class="row2"><div class="field"><label for="lead-name">Name</label><input id="lead-name" type="text" required autocomplete="name"></div>
+<div class="field"><label for="lead-email">Work email</label><input id="lead-email" type="email" required autocomplete="email"></div></div>
+<div class="field"><label for="lead-domain">Company domain</label><input id="lead-domain" type="text" required placeholder="company.com"></div>
+<div class="field"><label for="lead-notes">Notes</label><textarea id="lead-notes" rows="3" placeholder="Category, competitors, or timing"></textarea></div>
+<input type="hidden" id="lead-intent" value="report">
+<button class="btn" id="lead-send" type="submit">Send request</button>
+<p class="small" id="lead-msg" role="status"></p>
+</form>
+</section>
+${adUnit()}
+<section id="samples">
+<h2>Verified sample reports</h2>
+<p class="lede">These are real pages, checked against live HTML on 24 Dec 2026. Open a sample immediately, copy a pitch, or export it. They are samples, not a live scan of your brand.</p>
+<div class="cite-tabs">${sampleReports.map((r, i) => `<button class="btn ghost cite-tab${i === 0 ? ' on' : ''}" type="button" data-sample="${esc(r.id)}">${esc(r.brandName)}</button>`).join('')}</div>
+<div class="cite-report" id="sample-report">${citeSampleTable(sample)}</div>
+</section>
+<article class="content narrow">
+<h2>How the citation gap scan works</h2>
+<p>Buyers ask Google and AI tools what to buy. Those answers often cite "best X" and "Y alternatives" articles. If a page lists your competitors and never names you, that is a citation gap: a page you can pitch, update, or ask to be added to.</p>
+<ol><li>Enter your brand, domain, 2 or 3 competitors, and a buyer query.</li><li>CiteReach searches public comparison pages and reads the live HTML.</li><li>A page counts as a verified gap only when a named competitor is present and your brand appears zero times.</li><li>Copy the 3-sentence pitch, export the list, or request the full report.</li></ol>
+<p>The free scan is capped at 5 verified gaps. The breakdown under a live report shows pages that already mention your brand, pages with no named competitors or that are off-topic, and pages that were blocked or unreachable. If a query finds nothing useful, use the alternate query buttons.</p>
+<h2>Frequently asked questions</h2><div class="faq">${CITE_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<p>Need a person to follow up? Email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+</article>
+${signup('ai-citation-scanner')}
+<h2>Related tools</h2><div class="grid">${related}</div>
+${adUnit()}`;
+  const schema = [
+    { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'CiteReach — AI Citation Gap Scanner', url: SITE + path, description: 'Find comparison pages that cite competitors and leave your brand out, with contacts and a 3-sentence pitch.', applicationCategory: 'BusinessApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: CITE_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'AI Citation Gap Scanner', item: SITE + path } ] },
+  ];
+  const boot = `<script>window.GM_CITATION_SAMPLES=${JSON.stringify(sampleReports)};window.GM_CITATION_PRESETS=${JSON.stringify(scanPresets)};</script>`;
+  return layout({
+    title: 'AI Citation Gap Scanner - CiteReach by GrowthMath',
+    desc: 'Free CiteReach scanner: find comparison pages that cite competitors and leave your brand out, with contacts and a 3-sentence pitch.',
+    path, body, schema,
+    scripts: `<script src="/app.js"></script>\n${boot}\n<script src="/citation-scanner.js"></script>`,
+  });
+}
+
 // ---- write
 rmSync(OUT, { recursive: true, force: true });
 const rebase = (s) => (BASE ? s.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`) : s);
 const write = (p, s) => { s = rebase(s); const file = OUT + (p.endsWith('/') ? p + 'index.html' : p); mkdirSync(file.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(file, s); };
 
 write('/', home());
+write('/ai-citation-scanner/', citationScannerPage());
 for (const t of tools) write(`/${t.slug}/`, toolPage(t));
 for (const t of tools) write(`/embed/${t.slug}/`, embedPage(t));
 write('/embed/', embedHub());
@@ -347,6 +457,7 @@ write('/404.html', staticPage('/404.html', 'Page not found', 'Page not found.', 
 
 copyFileSync('src/style.css', OUT + '/style.css');
 copyFileSync('src/app.js', OUT + '/app.js');
+copyFileSync('src/citation-scanner.js', OUT + '/citation-scanner.js');
 copyFileSync('src/aff-track.gm.js', OUT + '/aff-track.js'); // GrowthMath-only tracker (no adult/gambling networks)
 mkdirSync(OUT + '/img', { recursive: true }); mkdirSync(OUT + '/img/video', { recursive: true }); for (const t of tools) if (t.video) copyFileSync(`src/img/video/${t.slug}.jpg`, OUT + `/img/video/${t.slug}.jpg`); copyFileSync('src/img/affiliate-link-checker.jpg', OUT + '/img/affiliate-link-checker.jpg');
 // Logo + screenshots at stable public URLs, for directory listings that upload images by URL.
@@ -358,7 +469,7 @@ writeFileSync(OUT + '/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" vie
 if (ADSENSE && !TEMP) writeFileSync(OUT + '/ads.txt', `google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 writeFileSync(OUT + '/robots.txt', TEMP ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const today = new Date().toISOString().slice(0, 10);
-const urls = ['/', ...tools.map((t) => `/${t.slug}/`), '/guides/', ...guides.map((g) => `/guides/${g.slug}/`), '/embed/', ...Object.keys(pages)];
+const urls = ['/', '/ai-citation-scanner/', ...tools.map((t) => `/${t.slug}/`), '/guides/', ...guides.map((g) => `/guides/${g.slug}/`), '/embed/', ...Object.keys(pages)];
 writeFileSync(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 if (!TEMP) writeFileSync(OUT + '/CNAME', HOST + '\n');
 // IndexNow key (Bing/Yandex instant crawl). Submit with: node indexnow.mjs

@@ -178,3 +178,38 @@ body.embed .tool{margin:0}
 .res-table.alc .alc-n{order:0;color:var(--muted)}.res-table.alc .alc-net{order:1;font-weight:700}.res-table.alc .alc-id{order:2}
 .res-table.alc .alc-iss{order:3;flex-basis:100%;margin-top:4px}.res-table.alc .alc-url{order:4;flex-basis:100%;max-width:none;color:var(--muted)}
 }
+
+/* CiteReach AI citation scanner */
+.cite-tool{display:block}
+.cite-presets,.cite-tabs,.cite-chips,.cite-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.cite-presets .btn,.cite-tabs .btn,.cite-chips .btn,.cite-actions .btn{font-size:13px;padding:8px 12px}
+.cite-tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cite-progress,.cite-fallback,.cite-note,.cite-cap{background:var(--warn-soft);border-radius:10px;padding:12px 14px;margin:12px 0}
+.cite-fallback{background:#fff;border:1px solid var(--line)}
+.cite-progress ol{margin:0;padding-left:18px}
+.cite-report{margin-top:18px}
+.cite-report-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cite-report-head h3{margin:0 0 4px}
+.cite-table{min-width:720px}
+.cite-table td{vertical-align:top}
+.cite-url{font:12px var(--mono);color:var(--muted);margin-top:3px;word-break:break-all}
+.cite-copy{white-space:nowrap}
+.cite-pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cite-pills span{font:600 12px var(--mono);padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.cite-checked{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 14px}
+.cite-checked summary{cursor:pointer;font-weight:700}
+.cite-breaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.cite-break ul{margin:6px 0 0;padding-left:18px}
+.cite-break li{margin:0 0 6px}
+.cite-lead{margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.cite-lead .row2{margin-bottom:0}
+@media (max-width:760px){
+.cite-tool .row2,.cite-lead .row2{grid-template-columns:1fr}
+.cite-breaks{grid-template-columns:1fr}
+.cite-table{min-width:0}
+.cite-table thead{display:none}
+.cite-table tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}
+.cite-table td{display:block;border:0;padding:3px 0}
+.cite-copy{white-space:normal}
+}
+@media(max-width:560px){.site-head .nav-scan{display:none}}
