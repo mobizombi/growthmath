@@ -99,11 +99,12 @@ table.t th{background:#efede7;font-size:13px;text-transform:uppercase;letter-spa
 .home-scan{margin:22px 0 8px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:720px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .home-scan:hover,.home-scan:focus-within{border-color:var(--accent);box-shadow:0 10px 24px rgba(11,110,79,.08);transform:translateY(-1px)}
 .home-scan-kicker{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:0 0 6px}
-.home-scan h2{font-size:22px;margin:0 0 12px;letter-spacing:-.02em}
+.home-scan h2{font-size:22px;margin:0 0 8px;letter-spacing:-.02em}
+.home-scan-sub{margin:0 0 12px;color:var(--muted);font-size:15px}
 .home-scan-row{display:flex;gap:8px;flex-wrap:wrap}
 .home-scan-row input{flex:1 1 220px;min-width:0;font:16px var(--mono);padding:11px 12px;border:1px solid #cfccc3;border-radius:9px}
-.home-scan-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.home-scan-pills .btn{font-size:13px;padding:8px 12px}
+.home-scan-try{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.home-scan-try a{font-weight:700}
 
 /* tables inside tools */
 .res-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
@@ -190,6 +191,16 @@ body.embed .tool{margin:0}
 
 /* CiteReach AI citation scanner */
 .cite-tool{display:block}
+.cite-how{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.cite-how span{font:600 13px var(--sans);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 10px}
+.cite-one{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.cite-one .field{flex:1 1 240px;margin:0}
+.cite-one .btn{margin-bottom:0}
+.cite-try{margin:12px 0 8px;font-size:14px;color:var(--muted)}
+.cite-try-link{background:none;border:0;padding:0;color:var(--accent);font:700 14px var(--sans);cursor:pointer}
+.cite-more{margin:8px 0 0;border:1px solid var(--line);border-radius:10px;background:#fcfbf8;padding:10px 14px}
+.cite-more summary{cursor:pointer;font-weight:700}
+.cite-more .field{margin-top:12px}
 .cite-presets,.cite-tabs,.cite-chips,.cite-actions,.cite-demos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .cite-presets .btn,.cite-tabs .btn,.cite-chips .btn,.cite-actions .btn,.cite-demos .btn{font-size:13px;padding:8px 12px}
 .cite-demos .btn{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
@@ -250,7 +261,7 @@ body.embed .tool{margin:0}
 .cite-lead{margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .cite-lead .row2{margin-bottom:0}
 @media (max-width:760px){
-.home-scan-row .btn{width:100%}
+.home-scan-row .btn,.cite-one .btn{width:100%}
 .cite-tool .row2,.cite-lead .row2{grid-template-columns:1fr}
 .cite-breaks{grid-template-columns:1fr}
 .cite-table{min-width:0}

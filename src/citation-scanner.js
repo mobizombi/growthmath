@@ -300,12 +300,22 @@
   }
 
   function readForm() {
+    var domain = $('domain').value.trim();
+    var brandName = $('brand').value.trim() || brandFromDomain(domain);
     return {
-      brandName: $('brand').value.trim(),
-      domain: $('domain').value.trim(),
+      brandName: brandName,
+      domain: domain,
       query: $('query').value.trim(),
       competitors: $('competitors').value.split(/[,|\n]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3),
     };
+  }
+  function scanPayload() {
+    var form = readForm();
+    var payload = { domain: form.domain };
+    if (form.brandName) payload.brandName = form.brandName;
+    if (form.query) payload.query = form.query;
+    if (form.competitors.length) payload.competitors = form.competitors;
+    return payload;
   }
 
   function fillPreset(p) {
@@ -348,10 +358,25 @@
     $('live-report').hidden = true;
     $('scan-error').hidden = true;
     if (queryOverride) $('query').value = queryOverride;
-    var input = readForm();
+    var form = readForm();
+    if (!form.domain) {
+      $('scan-error').hidden = false;
+      $('scan-error').textContent = 'Paste your website to find missing pages.';
+      $('domain').focus();
+      return;
+    }
+    if (!$('brand').value.trim()) $('brand').value = form.brandName;
+    var preset = findDemo(form.domain);
+    if (preset && (!form.query || form.competitors.length < 2)) {
+      if (!form.query) $('query').value = preset.query;
+      if (form.competitors.length < 2) $('competitors').value = preset.competitors;
+      if (!$('brand').value.trim()) $('brand').value = preset.brandName;
+      form = readForm();
+    }
+    var input = scanPayload();
     scanning = true;
     $('scan-btn').disabled = true;
-    $('scan-btn').textContent = 'Scanning live pages…';
+    $('scan-btn').textContent = 'Finding missing pages…';
     var progress = ['Starting live scan…'];
     setProgress(progress);
     setScanStep(1, 'Searching live buyer comparison pages', false);
@@ -368,7 +393,9 @@
         if (response.status === 401 || (payload && payload.error === 'sign_in_required')) {
           throw Object.assign(new Error('The live scanner is not publicly reachable yet. The CiteReach backend is still private, so this page cannot finish a live scan from here.'), { fallback: true });
         }
-        throw new Error((payload && payload.error) || 'The scan could not start.');
+        var apiError = (payload && payload.error) || 'The scan could not start.';
+        if (/competitor|buyer query|brand name/i.test(apiError) && $('scan-more')) $('scan-more').open = true;
+        throw new Error(apiError);
       }
       if (ctype.indexOf('text/html') !== -1) {
         throw Object.assign(new Error('The live scanner returned a sign-in page instead of scan results. The CiteReach backend is still private.'), { fallback: true });
@@ -425,7 +452,7 @@
     } finally {
       scanning = false;
       $('scan-btn').disabled = false;
-      $('scan-btn').textContent = 'Scan citation gaps';
+      $('scan-btn').textContent = 'Find Missing Pages';
     }
   }
 
@@ -457,7 +484,7 @@
   });
   $('scan-form').addEventListener('submit', function (e) { e.preventDefault(); runScan(); });
   ['brand', 'domain', 'query', 'competitors'].forEach(function (id) {
-    $(id).addEventListener('input', updateQueryHint);
+    if ($(id)) $(id).addEventListener('input', updateQueryHint);
   });
   document.querySelectorAll('.cite-tab').forEach(function (btn) {
     btn.onclick = function () { renderSamples(btn.getAttribute('data-sample')); };
@@ -524,16 +551,11 @@
     updateQueryHint();
     if (!autorun) return;
     var form = readForm();
-    if (form.brandName && form.domain && form.query && form.competitors.length >= 2) {
+    if (form.domain) {
       runScan();
       return;
     }
-    var missing = !form.brandName ? 'brand' : !form.domain ? 'domain' : form.competitors.length < 2 ? 'competitors' : 'query';
-    var el = $(missing);
-    if (el) {
-      el.focus();
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    $('domain').focus();
   }
 
   document.addEventListener('click', function () { closeShareMenus(); });
