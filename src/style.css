@@ -190,6 +190,19 @@ body.embed .tool{margin:0}
 .cite-report{margin-top:18px}
 .cite-report-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .cite-report-head h3{margin:0 0 4px}
+.cite-share{position:relative;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.cite-report-head .cite-share{margin:0}
+.cite-share .btn{font-size:13px;padding:8px 12px}
+.cite-share .btn[hidden],.cite-share-native[hidden]{display:none}
+.cite-share-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:180px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.cite-share-menu[hidden]{display:none}
+.cite-share-menu button,.cite-share-menu a{display:block;width:100%;text-align:left;font:600 14px var(--sans);color:var(--ink);background:transparent;border:0;border-radius:8px;padding:8px 10px;text-decoration:none;cursor:pointer}
+.cite-share-menu button:hover,.cite-share-menu a:hover,.cite-share-menu button:focus-visible,.cite-share-menu a:focus-visible{background:var(--accent-soft);color:var(--accent)}
+.cite-share-msg{font-size:13px;color:var(--accent);min-width:4.5em}
+@media (max-width:760px){
+.cite-share{width:100%}
+.cite-share-menu{left:0;right:0;min-width:0}
+}
 .cite-table{min-width:720px}
 .cite-table td{vertical-align:top}
 .cite-url{font:12px var(--mono);color:var(--muted);margin-top:3px;word-break:break-all}

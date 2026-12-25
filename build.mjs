@@ -354,6 +354,22 @@ function citeContact(gap) {
   return bits.join('<br>');
 }
 
+function citeShareBar(kind) {
+  const scan = kind === 'scan';
+  return `<div class="cite-share" data-share="${scan ? 'scan' : 'tool'}">
+<button class="btn ghost cite-share-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="${scan ? 'Share this scan' : 'Share this free tool'}">Share</button>
+<button class="btn ghost cite-share-native" type="button" hidden aria-label="Share with your device">Share via device</button>
+<div class="cite-share-menu" hidden role="menu">
+<button type="button" role="menuitem" data-share-act="copy" aria-label="Copy link">Copy Link</button>
+<a role="menuitem" data-share-act="email" href="mailto:?subject=CiteReach%3A%20AI%20Citation%20Gap%20Scanner&amp;body=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" aria-label="Share by email">Email</a>
+<a role="menuitem" data-share-act="x" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X">X / Twitter</a>
+<a role="menuitem" data-share-act="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>
+<a role="menuitem" data-share-act="whatsapp" href="https://wa.me/?text=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>
+</div>
+<span class="cite-share-msg" role="status" aria-live="polite"></span>
+</div>`;
+}
+
 function citeSampleTable(report) {
   const rows = report.gaps.map((gap, i) => `<tr>
 <td class="cite-page"><a href="${esc(gap.url)}" rel="noopener noreferrer" target="_blank">${esc(gap.title)}</a><div class="cite-url">${esc(gap.publisher)}</div></td>
@@ -363,7 +379,7 @@ function citeSampleTable(report) {
 </tr>`).join('');
   return `<div class="cite-report-head"><div><h3>${esc(report.brandName)} · ${report.verifiedGapCount} verified gaps</h3>
 <p class="small muted">Query “${esc(report.query)}” · ${report.pagesChecked} pages checked · ${esc(report.searchSource)}</p></div>
-<div class="cite-actions"><button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>
+<div class="cite-actions">${citeShareBar('scan')}<button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>
 <p class="small muted">${esc(report.sampleNote)}</p>
 <div class="tscroll"><table class="res-table cite-table"><thead><tr><th>Page title + link</th><th>Competitors cited</th><th>Public contact / editorial link</th><th>Pitch</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -376,6 +392,7 @@ function citationScannerPage() {
 <div class="crumbs"><a href="/">Home</a> / <a href="/#seo">${categories.seo}</a> / CiteReach AI Citation Gap Scanner</div>
 <h1>CiteReach: AI Citation Gap Scanner</h1>
 <p class="lede">Find the comparison pages that already recommend your competitors and leave your brand out. CiteReach, by GrowthMath, checks live pages, shows a public contact when it finds one, and drafts a 3-sentence pitch.</p>
+${citeShareBar('tool')}
 <section class="tool single cite-tool" id="scanner">
 <form id="scan-form">
 <div class="row2">

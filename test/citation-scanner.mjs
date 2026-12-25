@@ -27,6 +27,8 @@ need(!html.includes('citereach.com'), 'page must not use citereach.com');
 need(!html.includes('trafficgoat.com'), 'page must not link trafficgoat.com');
 need(!html.includes('\u2014') && !html.includes('&mdash;') && !html.includes('\\u2014'), 'scanner page must not use em dashes');
 need(html.includes('CiteReach: AI Citation Gap Scanner'), 'scanner H1 should use a colon, not an em dash');
+need(html.includes('data-share="tool"') && html.includes('aria-label="Share this free tool"'), 'hero share control missing');
+need(html.includes('data-share="scan"') && html.includes('Copy Link') && html.includes('WhatsApp'), 'results share options missing');
 
 need(home.includes('href="/ai-citation-scanner/"'), 'homepage missing scanner link');
 need(home.includes('CiteReach AI Citation Gap Scanner'), 'homepage missing scanner card or promo');
@@ -38,6 +40,9 @@ need(js.includes('https://citereach.apps.grok.bot/api/leads'), 'leads API URL mi
 need(js.includes('brandName') && js.includes('competitors'), 'scan request fields missing');
 need(js.includes('Open CiteReach'), 'fallback button missing');
 need(js.includes('Copy 3-sentence pitch'), 'pitch copy missing');
+need(js.includes('navigator.share') && js.includes('twitter.com/intent/tweet') && js.includes('linkedin.com/sharing/share-offsite') && js.includes('wa.me'), 'share targets missing from scanner JS');
+need(js.includes('Copied!'), 'copy confirmation missing');
+need(js.includes('I just ran a free AI Citation Gap Scan'), 'scan share takeaway missing');
 need(!js.includes('citereach.com') && !js.includes('trafficgoat.com'), 'scanner JS has a forbidden host or email');
 need(!js.includes('\u2014') && !js.includes('&mdash;') && !js.includes('\\u2014'), 'scanner JS must not use em dashes');
 need(!home.includes('\u2014') && !home.includes('&mdash;'), 'homepage scanner copy must not use em dashes');

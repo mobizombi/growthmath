@@ -23,6 +23,88 @@
     used = true;
     if (window.gtag) gtag('event', 'tool_use', { tool: 'ai-citation-scanner' });
   };
+  var PAGE_URL = 'https://growthmath.io/ai-citation-scanner/';
+  var canNativeShare = typeof navigator.share === 'function';
+
+  function shareCopy(kind, report) {
+    if (kind === 'scan') {
+      var brand = report && report.brandName ? ' for ' + report.brandName : '';
+      return 'I just ran a free AI Citation Gap Scan' + brand + ' on CiteReach (growthmath.io/ai-citation-scanner/)';
+    }
+    return 'Free AI Citation Gap Scanner from CiteReach by GrowthMath';
+  }
+  function shareBarHtml(kind) {
+    var scan = kind === 'scan';
+    return '<div class="cite-share" data-share="' + (scan ? 'scan' : 'tool') + '">' +
+      '<button class="btn ghost cite-share-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="' + (scan ? 'Share this scan' : 'Share this free tool') + '">Share</button>' +
+      '<button class="btn ghost cite-share-native" type="button"' + (canNativeShare ? '' : ' hidden') + ' aria-label="Share with your device">Share via device</button>' +
+      '<div class="cite-share-menu" hidden role="menu">' +
+      '<button type="button" role="menuitem" data-share-act="copy" aria-label="Copy link">Copy Link</button>' +
+      '<a role="menuitem" data-share-act="email" href="mailto:?subject=CiteReach%3A%20AI%20Citation%20Gap%20Scanner&amp;body=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" aria-label="Share by email">Email</a>' +
+      '<a role="menuitem" data-share-act="x" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X">X / Twitter</a>' +
+      '<a role="menuitem" data-share-act="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>' +
+      '<a role="menuitem" data-share-act="whatsapp" href="https://wa.me/?text=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>' +
+      '</div><span class="cite-share-msg" role="status" aria-live="polite"></span></div>';
+  }
+  function closeShareMenus(except) {
+    document.querySelectorAll('.cite-share').forEach(function (box) {
+      if (except && box === except) return;
+      var menu = box.querySelector('.cite-share-menu');
+      var btn = box.querySelector('.cite-share-btn');
+      if (menu) menu.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function fillShareLinks(box, report) {
+    var kind = box.getAttribute('data-share') || 'tool';
+    var text = shareCopy(kind, report);
+    var email = box.querySelector('[data-share-act="email"]');
+    var x = box.querySelector('[data-share-act="x"]');
+    var li = box.querySelector('[data-share-act="linkedin"]');
+    var wa = box.querySelector('[data-share-act="whatsapp"]');
+    if (email) email.href = 'mailto:?subject=' + encodeURIComponent('CiteReach: AI Citation Gap Scanner') + '&body=' + encodeURIComponent(text + '\n\n' + PAGE_URL);
+    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(PAGE_URL);
+    if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(PAGE_URL);
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + PAGE_URL);
+  }
+  function bindShare(box, report) {
+    if (!box || box._bound) {
+      if (box) fillShareLinks(box, report);
+      return;
+    }
+    box._bound = true;
+    fillShareLinks(box, report);
+    var nativeBtn = box.querySelector('.cite-share-native');
+    if (nativeBtn) nativeBtn.hidden = !canNativeShare;
+    var toggle = box.querySelector('.cite-share-btn');
+    var menu = box.querySelector('.cite-share-menu');
+    var msg = box.querySelector('.cite-share-msg');
+    toggle.onclick = function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      closeShareMenus(box);
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fillShareLinks(box, report || current);
+    };
+    box.querySelector('[data-share-act="copy"]').onclick = function () {
+      var done = function () {
+        msg.textContent = 'Copied!';
+        setTimeout(function () { if (msg.textContent === 'Copied!') msg.textContent = ''; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE_URL).then(done).catch(done);
+      else done();
+      closeShareMenus();
+    };
+    if (nativeBtn) nativeBtn.onclick = function () {
+      var kind = box.getAttribute('data-share') || 'tool';
+      navigator.share({ title: 'CiteReach: AI Citation Gap Scanner', text: shareCopy(kind, report || current), url: PAGE_URL }).catch(function () {});
+    };
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+  }
+  function bindAllShares(report) {
+    document.querySelectorAll('.cite-share').forEach(function (box) { bindShare(box, report); });
+  }
 
   function csvCell(value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'; }
   function reportToCsv(report) {
@@ -103,7 +185,7 @@
     var html = '';
     html += '<div class="cite-report-head"><div><h3>' + esc(report.brandName) + ' · ' + esc(String(report.verifiedGapCount || shown.length)) + ' verified gap' + ((report.verifiedGapCount || shown.length) === 1 ? '' : 's') + '</h3>';
     html += '<p class="small muted">Query “' + esc(report.query) + '” · ' + esc(String(report.pagesChecked || 0)) + ' pages checked · ' + esc(report.searchSource || '') + '</p></div>';
-    html += '<div class="cite-actions"><button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>';
+    html += '<div class="cite-actions">' + shareBarHtml('scan') + '<button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>';
     if (report.sampleNote) html += '<p class="small muted">' + esc(report.sampleNote) + '</p>';
     if (report.queryHint) html += '<p class="cite-note">' + esc(report.queryHint) + '</p>';
     if (report.message && report.message !== report.queryHint) html += '<p class="cite-note">' + esc(report.message) + '</p>';
@@ -133,6 +215,7 @@
     }
     mount.innerHTML = html;
     mount.hidden = false;
+    bindAllShares(report);
     mount.querySelectorAll('[data-pitch]').forEach(function (btn) {
       btn.onclick = function () {
         var gap = shown[Number(btn.getAttribute('data-pitch'))];
@@ -361,6 +444,9 @@
     }
   });
 
+  document.addEventListener('click', function () { closeShareMenus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeShareMenus(); });
+  bindAllShares(samples[0] || null);
   renderSamples(samples[0] && samples[0].id);
   updateQueryHint();
 })();
