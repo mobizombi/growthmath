@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { tools, categories } from './src/tools.mjs';
 import { extra } from './src/extra.mjs';
 import { guides } from './src/guides.mjs';
-import { sampleReports, scanPresets } from './src/citation-samples.mjs';
+import { sampleReports, scanPresets, liveDemos } from './src/citation-samples.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://growthmath.io').replace(/\/$/, '');
 const HOST = new URL(SITE).hostname;
@@ -196,9 +196,23 @@ function home() {
     const extraCards = k === 'seo' ? citationCard : '';
     return list.length || extraCards ? `<h3 class="cat-h" id="${k}">${label}</h3><div class="grid">${list.map(card).join('')}${extraCards}</div>` : '';
   }).join('');
+  const miniHref = (d) => `/ai-citation-scanner/?domain=${encodeURIComponent(d.domain)}&competitors=${encodeURIComponent(d.competitors)}&query=${encodeURIComponent(d.query)}&brand=${encodeURIComponent(d.brandName)}&autorun=1`;
   const body = `
 <section class="hero"><h1>The numbers behind your marketing, calculated in seconds.</h1>
-<p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Calculator inputs stay in your browser. The citation scanner sends only the scan fields you enter.</p></section>
+<p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Calculator inputs stay in your browser. The citation scanner sends only the scan fields you enter.</p>
+<form class="home-scan" id="home-scan" action="/ai-citation-scanner/" method="get">
+<p class="home-scan-kicker">CiteReach AI Citation Gap Scanner</p>
+<h2>See where AI and Google recommend your competitors instead of you</h2>
+<div class="home-scan-row">
+<label class="sr-only" for="home-domain">Website domain</label>
+<input id="home-domain" name="domain" type="text" placeholder="yourbrand.com" autocomplete="url" required>
+<input type="hidden" name="autorun" value="1">
+<button class="btn" type="submit">Scan Free</button>
+</div>
+<div class="home-scan-pills" aria-label="Quick try scans">
+${liveDemos.map((d) => `<a class="btn ghost" href="${miniHref(d)}">${esc(d.brandName)}</a>`).join('')}
+</div>
+</form></section>
 <a class="cta ext-promo" href="/ai-citation-scanner/"><div><strong>New: CiteReach AI Citation Gap Scanner</strong><p>Find comparison pages that recommend your competitors and leave your brand out - with contacts and a 3-sentence pitch.</p></div><span class="btn">Scan citation gaps</span></a>
 <a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>Free Affiliate Link Checker for Chrome</strong><p>See every affiliate link on a page - network, tracking ID, rel="sponsored" and disclosure - in one click.</p></div><span class="btn">Get the extension</span></a>
 <div id="tools">${sections}</div>
@@ -211,7 +225,7 @@ ${adUnit()}
 <ul><li><b>Free and no signup.</b> Open a tool and use it.</li><li><b>Private calculators.</b> Calculations run locally in your browser. Uploaded files are never sent to a server. A live citation scan sends only the brand, domain, competitors and buyer query you enter.</li><li><b>Explained.</b> Every tool shows its formula, benchmarks and common mistakes.</li></ul>
 </article>`;
   const schema = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE + '/' }];
-  return layout({ title: `${NAME} - Free Marketing, Ads & Affiliate Calculators`, desc: 'Free calculators for marketers: ROAS, CPA, affiliate EPC, LTV, CAC, churn, Shopify profit, YouTube earnings, UTM builder, A/B tests and an AI citation gap scanner.', path: '/', body, schema });
+  return layout({ title: `${NAME} - Free Marketing, Ads & Affiliate Calculators`, desc: 'Free calculators for marketers: ROAS, CPA, affiliate EPC, LTV, CAC, churn, Shopify profit, YouTube earnings, UTM builder, A/B tests and an AI citation gap scanner.', path: '/', body, schema, scripts: `<script>document.getElementById('home-scan')&&document.getElementById('home-scan').addEventListener('submit',function(){var d=document.getElementById('home-domain');if(d)d.value=d.value.trim();});</script>` });
 }
 
 function guidePage(g) {
@@ -377,7 +391,9 @@ function citeSampleTable(report) {
 <td class="cite-contact">${citeContact(gap)}</td>
 <td><button class="btn ghost cite-copy" type="button" data-pitch="${i}">Copy 3-sentence pitch</button></td>
 </tr>`).join('');
-  return `<div class="cite-report-head"><div><h3>${esc(report.brandName)} · ${report.verifiedGapCount} verified gaps</h3>
+  const gapPct = report.pagesChecked ? Math.round((report.verifiedGapCount / report.pagesChecked) * 100) : 0;
+  return `<div class="cite-score"><div><span class="cite-score-badge">Gap Score ${gapPct}</span><p>${report.verifiedGapCount} gap pages found vs ${report.pagesChecked} checked. Your brand mentions on gap pages: 0.</p></div><div class="cite-meter" aria-hidden="true"><i style="width:${gapPct}%"></i></div></div>
+<div class="cite-report-head"><div><h3>${esc(report.brandName)} · ${report.verifiedGapCount} verified gaps</h3>
 <p class="small muted">Query “${esc(report.query)}” · ${report.pagesChecked} pages checked · ${esc(report.searchSource)}</p></div>
 <div class="cite-actions">${citeShareBar('scan')}<button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>
 <p class="small muted">${esc(report.sampleNote)}</p>
@@ -403,8 +419,18 @@ ${citeShareBar('tool')}
 <div class="field"><label for="query">Buyer query</label><input id="query" type="text" value="" placeholder="Surfer SEO alternatives"><div class="hint">Type a buyer search such as 'Surfer SEO alternatives', not your own domain.</div><div class="hint" id="query-live-hint" hidden></div></div>
 <p class="small muted">Try an example:</p>
 <div class="cite-presets">${scanPresets.map((p) => `<button class="btn ghost" type="button" data-preset="${esc(p.id)}">${esc(p.label)}</button>`).join('')}</div>
+<p class="small muted">One-click live demos:</p>
+<div class="cite-demos">${liveDemos.map((d) => `<button class="btn ghost" type="button" data-demo="${esc(d.id)}">${esc(d.label)}</button>`).join('')}</div>
 <button class="btn" id="scan-btn" type="submit">Scan citation gaps</button>
 </form>
+<div class="cite-steps" id="scan-steps" hidden>
+<ol>
+<li data-step="1"><span>1</span> Searching live buyer comparison pages</li>
+<li data-step="2"><span>2</span> Checking competitor citations vs your brand</li>
+<li data-step="3"><span>3</span> Extracting editorial contacts and outreach pitches</li>
+</ol>
+<p class="cite-step-msg" id="scan-step-msg"></p>
+</div>
 <div class="cite-progress" id="scan-progress" hidden></div>
 <p class="cite-note" id="scan-error" hidden></p>
 <div class="cite-fallback" id="scan-fallback" hidden></div>
@@ -448,7 +474,7 @@ ${adUnit()}`;
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'AI Citation Gap Scanner', item: SITE + path } ] },
   ];
-  const boot = `<script>window.GM_CITATION_SAMPLES=${JSON.stringify(sampleReports)};window.GM_CITATION_PRESETS=${JSON.stringify(scanPresets)};</script>`;
+  const boot = `<script>window.GM_CITATION_SAMPLES=${JSON.stringify(sampleReports)};window.GM_CITATION_PRESETS=${JSON.stringify(scanPresets)};window.GM_CITATION_DEMOS=${JSON.stringify(liveDemos)};</script>`;
   return layout({
     title: 'AI Citation Gap Scanner - CiteReach by GrowthMath',
     desc: 'Free CiteReach scanner: find comparison pages that cite competitors and leave your brand out, with contacts and a 3-sentence pitch.',

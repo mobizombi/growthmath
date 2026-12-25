@@ -8,6 +8,7 @@
   var FREE_CAP = 5;
   var samples = window.GM_CITATION_SAMPLES || [];
   var presets = window.GM_CITATION_PRESETS || [];
+  var demos = window.GM_CITATION_DEMOS || [];
   var current = samples[0] || null;
   var scanning = false;
   var used = false;
@@ -183,6 +184,7 @@
     var held = report.truncated || extra > 0;
     var b = report.breakdown;
     var html = '';
+    html += gapScoreHtml(report);
     html += '<div class="cite-report-head"><div><h3>' + esc(report.brandName) + ' · ' + esc(String(report.verifiedGapCount || shown.length)) + ' verified gap' + ((report.verifiedGapCount || shown.length) === 1 ? '' : 's') + '</h3>';
     html += '<p class="small muted">Query “' + esc(report.query) + '” · ' + esc(String(report.pagesChecked || 0)) + ' pages checked · ' + esc(report.searchSource || '') + '</p></div>';
     html += '<div class="cite-actions">' + shareBarHtml('scan') + '<button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>';
@@ -216,6 +218,12 @@
     mount.innerHTML = html;
     mount.hidden = false;
     bindAllShares(report);
+    requestAnimationFrame(function () {
+      mount.querySelectorAll('.cite-meter i').forEach(function (bar) {
+        var w = bar.getAttribute('data-width') || '0';
+        bar.style.width = w + '%';
+      });
+    });
     mount.querySelectorAll('[data-pitch]').forEach(function (btn) {
       btn.onclick = function () {
         var gap = shown[Number(btn.getAttribute('data-pitch'))];
@@ -246,11 +254,49 @@
     box.innerHTML = '<p>' + esc(message) + '</p><p>You can still browse the verified sample reports below, or open the CiteReach app directly.</p><p><a class="btn" href="' + APP_URL + '" rel="noopener" target="_blank">Open CiteReach</a></p>';
   }
 
+  function gapScoreHtml(report) {
+    var gaps = Number(report.verifiedGapCount || (report.gaps || []).length || 0);
+    var checked = Number(report.pagesChecked || 0);
+    var pct = checked ? Math.round((gaps / checked) * 100) : 0;
+    var compMentions = (report.gaps || []).reduce(function (n, g) { return n + ((g.competitorsFound || []).length); }, 0);
+    var brandMentions = (report.gaps || []).reduce(function (n, g) { return n + (Number(g.brandMentions) || 0); }, 0);
+    var mentioned = report.breakdown && report.breakdown.alreadyMentioned ? report.breakdown.alreadyMentioned.length : 0;
+    return '<div class="cite-score"><div><span class="cite-score-badge">Gap Score ' + pct + '</span><p>' +
+      gaps + ' gap pages found vs ' + checked + ' checked. Competitor mentions on gap pages: ' + compMentions +
+      '. Your brand mentions on gap pages: ' + brandMentions +
+      (mentioned ? '. Pages that already mention you: ' + mentioned : '') +
+      '.</p></div><div class="cite-meter" role="meter" aria-label="Gap score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i data-width="' + pct + '"></i></div></div>';
+  }
+
+  function setScanStep(step, message, done) {
+    var box = $('scan-steps');
+    if (!box) return;
+    if (!step && !message) { box.hidden = true; return; }
+    box.hidden = false;
+    box.querySelectorAll('li').forEach(function (li) {
+      var n = Number(li.getAttribute('data-step'));
+      li.classList.toggle('on', !done && n === step);
+      li.classList.toggle('done', done || n < step);
+    });
+    if ($('scan-step-msg')) $('scan-step-msg').textContent = message || '';
+  }
+
   function setProgress(lines) {
     var el = $('scan-progress');
-    if (!lines || !lines.length) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = '<ol>' + lines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') + '</ol>';
+    if (!lines || !lines.length) {
+      el.hidden = true;
+      el.innerHTML = '';
+      setScanStep(0, '', false);
+      return;
+    }
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+
+  function stageToStep(stage) {
+    if (stage === 'verify') return 3;
+    if (stage === 'fetch') return 2;
+    return 1;
   }
 
   function readForm() {
@@ -308,6 +354,7 @@
     $('scan-btn').textContent = 'Scanning live pages…';
     var progress = ['Starting live scan…'];
     setProgress(progress);
+    setScanStep(1, 'Searching live buyer comparison pages', false);
     try {
       var response = await fetch(SCAN_URL, {
         method: 'POST',
@@ -345,10 +392,12 @@
           if (event.type === 'progress') {
             progress = progress[progress.length - 1] === event.message ? progress : progress.concat([event.message]).slice(-6);
             setProgress(progress);
+            setScanStep(stageToStep(event.stage), event.message, false);
           } else if (event.type === 'result') {
             report = event.report;
             progress = progress.concat(['Scan complete.']);
             setProgress(progress);
+            setScanStep(3, 'Scan complete.', true);
           } else if (event.type === 'error') {
             throw new Error(event.message || 'The scan stopped before it could finish.');
           }
@@ -402,6 +451,10 @@
     var btn = document.querySelector('[data-preset="' + p.id + '"]');
     if (btn) btn.onclick = function () { fillPreset(p); };
   });
+  demos.forEach(function (d) {
+    var btn = document.querySelector('[data-demo="' + d.id + '"]');
+    if (btn) btn.onclick = function () { fillPreset(d); runScan(); };
+  });
   $('scan-form').addEventListener('submit', function (e) { e.preventDefault(); runScan(); });
   ['brand', 'domain', 'query', 'competitors'].forEach(function (id) {
     $(id).addEventListener('input', updateQueryHint);
@@ -444,9 +497,49 @@
     }
   });
 
+  function brandFromDomain(domain) {
+    var host = String(domain || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    var bare = host.split('.')[0] || '';
+    return bare ? bare.charAt(0).toUpperCase() + bare.slice(1) : '';
+  }
+  function findDemo(domain) {
+    var host = String(domain || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    return demos.concat(presets).filter(function (d) { return d.domain === host; })[0] || null;
+  }
+  function applyQueryParams() {
+    var q = new URLSearchParams(location.search);
+    if (![...q.keys()].length) return;
+    var domain = (q.get('domain') || '').trim();
+    var competitors = (q.get('competitors') || '').trim();
+    var query = (q.get('query') || '').trim();
+    var brand = (q.get('brand') || '').trim();
+    var autorun = q.get('autorun') === '1';
+    var preset = findDemo(domain);
+    if (preset) fillPreset(preset);
+    if (domain) $('domain').value = domain;
+    if (brand) $('brand').value = brand;
+    else if (domain && !$('brand').value) $('brand').value = brandFromDomain(domain);
+    if (competitors) $('competitors').value = competitors;
+    if (query) $('query').value = query;
+    updateQueryHint();
+    if (!autorun) return;
+    var form = readForm();
+    if (form.brandName && form.domain && form.query && form.competitors.length >= 2) {
+      runScan();
+      return;
+    }
+    var missing = !form.brandName ? 'brand' : !form.domain ? 'domain' : form.competitors.length < 2 ? 'competitors' : 'query';
+    var el = $(missing);
+    if (el) {
+      el.focus();
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   document.addEventListener('click', function () { closeShareMenus(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeShareMenus(); });
   bindAllShares(samples[0] || null);
   renderSamples(samples[0] && samples[0].id);
   updateQueryHint();
+  applyQueryParams();
 })();
