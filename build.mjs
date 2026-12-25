@@ -170,7 +170,7 @@ if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);window.
 }
 
 function embedHub() {
-  const rows = tools.map((t) => `<div class="embed-item"><h3><a href="/${t.slug}/">${esc(t.name)}</a></h3><p>${esc(t.short)}</p>${embedBox(t)}</div>`).join('');
+  const rows = tools.filter((t) => !t.noEmbedHub).map((t) => `<div class="embed-item"><h3><a href="/${t.slug}/">${esc(t.name)}</a></h3><p>${esc(t.short)}</p>${embedBox(t)}</div>`).join('');
   const body = `
 <div class="crumbs"><a href="/">Home</a> / Embed</div>
 <h1>Free calculator widgets for your website</h1>
@@ -189,8 +189,36 @@ function embedHub() {
   return layout({ title: `Free Embeddable Marketing Calculator Widgets - ${NAME}`, desc: 'Free calculator widgets you can embed on any website: ROAS, CPA, affiliate EPC, LTV, CAC, churn, profit margin, A/B test and more. Copy, paste, done.', path: '/embed/', body, scripts: '<script src="/app.js"></script>' });
 }
 
+// Year-end lead magnet (Q-171, Adam 24 Dec 2026 "end of year sale"): free 2027 Link Leak Check through 31 Dec 2026.
+// Homepage only and self-contained (own inline CSS + JS), so no other page, style.css or the /embed/ hub changes.
+// Same FormSubmit inbox as the site signup, source=link-leak-check, optional site field, same sign_up GA4 event (no new events).
+// Not rendered when built after the deadline, and removed client-side after it (Israel time), so a stale build never shows it.
+const LEAK_CHECK_UNTIL = '2026-12-31';
+function leakCheck() {
+  if (!SIGNUP_TO || new Date().toISOString().slice(0, 10) > LEAK_CHECK_UNTIL) return '';
+  return `<section class="signup leak-check" id="link-leak-check" data-until="${LEAK_CHECK_UNTIL}">
+<style>.leak-check{background:var(--paper);border:2px solid var(--accent)}.leak-check .leak-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px}.leak-check strong{display:block}.leak-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 320px;max-width:460px}.leak-form .btn{border:0;cursor:pointer;font:inherit;font-weight:700}.leak-form input[type=email],.leak-form input[name=site]{flex:1 1 200px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}</style>
+<div><span class="leak-tag">Year-end offer - free through Dec 31</span><strong>Free 2027 Link Leak Check</strong><p>Start 2027 without losing commissions. Tell us your site and we will check your top money pages for affiliate links that lost their tracking ID, send clicks to the wrong program, or miss rel="sponsored" - then reply with a short list of what to fix.</p></div>
+<form class="signup-form leak-form" action="https://formsubmit.co/${SIGNUP_TO}" method="POST" data-ajax="https://formsubmit.co/ajax/${SIGNUP_TO}">
+<input type="email" name="email" required placeholder="you@company.com" aria-label="Email address" autocomplete="email">
+<input type="text" name="site" inputmode="url" placeholder="yoursite.com (optional)" aria-label="Your website (optional)" autocomplete="url">
+<input type="hidden" name="_subject" value="GrowthMath - free 2027 link leak check request"><input type="hidden" name="source" value="link-leak-check">
+<input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_next" value="${SITE}/?subscribed=1#link-leak-check">
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+<button class="btn" type="submit">Request my free check</button><span class="leak-msg signup-msg" role="status"></span></form>
+<script>(function(){var s=document.getElementById('link-leak-check');if(!s)return;if(new Date()>new Date(s.dataset.until+'T23:59:59+02:00')){s.remove();return;}
+var f=s.querySelector('form'),m=s.querySelector('.leak-msg'),b=f.querySelector('button');f.classList.remove('signup-form');
+if(/[?&]subscribed=1/.test(location.search)&&location.hash==='#link-leak-check')m.textContent='Thanks - we got your request.';
+f.addEventListener('submit',function(e){e.preventDefault();if(f._honey.value)return;b.disabled=true;m.textContent='Sending...';
+fetch(f.dataset.ajax,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email:f.email.value,site:f.site.value,source:'link-leak-check',_subject:f._subject.value,_template:'table',_captcha:'false'})})
+.then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)==='false')throw 0;})}).then(function(){f.email.value='';f.site.value='';m.textContent='Thanks - we got your request and will reply with what we find.';if(window.gtag)gtag('event','sign_up',{method:'newsletter',source:'link-leak-check'});})
+.catch(function(){m.textContent='Something went wrong - please try again.';}).finally(function(){b.disabled=false;});});})();</script></section>`;
+}
+
 function home() {
   const citationCard = `<a class="card" href="/ai-citation-scanner/"><span class="tag">${categories.seo}</span><b>CiteReach AI Citation Gap Scanner</b><span>Find comparison pages that cite competitors and leave your brand out.</span></a>`;
+  const planner = bySlug['revenue-goal-planner'];
+  const latest = tools.filter((t) => t.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 4); // auto-updating: give each new tool an added date
   const sections = Object.entries(categories).map(([k, label]) => {
     const list = tools.filter((t) => t.cat === k);
     const extraCards = k === 'seo' ? citationCard : '';
@@ -199,8 +227,11 @@ function home() {
   const body = `
 <section class="hero"><h1>The numbers behind your marketing, calculated in seconds.</h1>
 <p class="lede">Free, no-signup calculators for ROAS, CPA, affiliate earnings, LTV, CAC, churn, store profit, YouTube earnings, UTM links and A/B tests. Calculator inputs stay in your browser. The citation scanner sends only the scan fields you enter.</p></section>
+${planner ? `<a class="cta ext-promo" href="/${planner.slug}/"><div><strong>New: the 2027 Revenue Goal Planner</strong><p>Turn your 2027 revenue goal into monthly and weekly targets for traffic, conversion and order value.</p></div><span class="btn">Plan 2027</span></a>` : ''}
+${leakCheck()}
 <a class="cta ext-promo" href="/ai-citation-scanner/"><div><strong>New: CiteReach AI Citation Gap Scanner</strong><p>Find comparison pages that recommend your competitors and leave your brand out - with contacts and a 3-sentence pitch.</p></div><span class="btn">Scan citation gaps</span></a>
 <a class="cta ext-promo" href="/affiliate-link-checker-extension/"><div><strong>Free Affiliate Link Checker for Chrome</strong><p>See every affiliate link on a page - network, tracking ID, rel="sponsored" and disclosure - in one click.</p></div><span class="btn">Get the extension</span></a>
+${latest.length ? `<h3 class="cat-h" id="new">New on GrowthMath</h3><div class="grid">${latest.map(card).join('')}</div>` : ''}
 <div id="tools">${sections}</div>
 ${signup('home')}
 <h3 class="cat-h" id="guides">Guides</h3><div class="grid">${guides.map(guideCard).join('')}</div>
@@ -281,7 +312,7 @@ const pages = {
 <h2>Analytics</h2>
 <p>We use Google Analytics 4 to understand which tools are used and how visitors find the site (pages viewed, approximate location, device and browser). It does not receive the numbers you type or the files you upload. You can opt out with the <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener">Google Analytics opt-out browser add-on</a>.</p>
 <h2>Email updates</h2>
-<p>If you subscribe to updates, we collect only your email address and the page you subscribed from. We use it solely to tell you about new tools and guides, and you can unsubscribe at any time by replying to any email or writing to us. Signups are delivered to us through FormSubmit (formsubmit.co), a form-forwarding service. We never sell or share your address.</p>
+<p>If you subscribe to updates, we collect only your email address and the page you subscribed from. We use it solely to tell you about new tools and guides. If you request a free link leak check, we also collect the website address you give us and use it only to run that check and reply to you, and you can unsubscribe at any time by replying to any email or writing to us. Signups are delivered to us through FormSubmit (formsubmit.co), a form-forwarding service. We never sell or share your address.</p>
 <h2>Server logs</h2>
 <p>Our hosting provider may record standard technical logs (IP address, browser type, pages requested) for security and reliability. We do not use these to identify individuals.</p>
 <h2>Browser extensions</h2>

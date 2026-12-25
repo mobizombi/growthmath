@@ -1052,6 +1052,7 @@ ${table(['Type of page or business', 'Typical conversion rate'], [['E-commerce s
   // ---------------------------------------------------------------- Break-even point
   {
     slug: 'break-even-point-calculator',
+    added: '2026-10-14',
     cat: 'ecom',
     name: 'Break-Even Point Calculator',
     short: 'Units and revenue you need to cover fixed costs - and to hit a profit goal.',
@@ -1111,6 +1112,7 @@ ${table(['Price', 'Contribution per unit', 'Break-even units'], [['$45', '$15', 
   // ---------------------------------------------------------------- Email list growth
   {
     slug: 'email-list-growth-calculator',
+    added: '2026-10-14',
     cat: 'creator',
     name: 'Email List Growth Calculator',
     short: 'Project your list size from sign-ups and churn - and find its ceiling.',
@@ -1164,6 +1166,7 @@ ${table(['Change', 'New ceiling', 'Effect'], [['Baseline: 600/month, 2% churn', 
   // ---------------------------------------------------------------- Discount
   {
     slug: 'discount-calculator',
+    added: '2026-10-14',
     cat: 'ecom',
     name: 'Discount Profit Calculator',
     short: 'How many more sales a discount needs just to keep the same profit.',
@@ -1214,5 +1217,156 @@ ${table(['Discount', '30% margin', '40% margin', '50% margin', '60% margin'], [[
       ['Does this include fixed costs?', 'No. It compares gross profit (price minus unit cost), which is the right view for a short promotion where fixed costs do not change.'],
     ],
     related: ['profit-margin-calculator', 'break-even-point-calculator', 'shopify-profit-calculator'],
+  },
+  // ---------------------------------------------------------------- Revenue goal planner (Q-132, Dec 2026)
+  {
+    slug: 'revenue-goal-planner',
+    cat: 'ecom',
+    added: '2026-12-29',
+    noEmbedHub: true, // /embed/ hub is GSC-ledger locked to 15 Jan 2027 - list it there after the read
+    name: '2027 Revenue Goal Planner',
+    short: 'Turn a yearly revenue goal into monthly and weekly traffic, conversion and order targets.',
+    title: '2027 Revenue Goal Planner - Monthly & Weekly Targets',
+    desc: 'Free 2027 revenue goal planner: turn a yearly target into monthly and weekly revenue, orders and visitors, and see which lever closes the gap.',
+    h1: '2027 Revenue Goal Planner',
+    lede: 'Start from the number you want to hit in 2027 and work backwards to the monthly and weekly targets for traffic, conversion rate and average order value.',
+    tool: `<div>
+<div class="row2">${f('goal', 'Revenue goal for 2027', '240000', { pre: '$' })}${f('last', 'Revenue in 2026 (optional)', '180000', { pre: '$' })}</div>
+<div class="row2">${f('aov', 'Average order value', '80', { pre: '$', hint: 'Revenue / orders. For lead gen, use the value of one lead or sale.' })}${f('cr', 'Conversion rate', '2', { suf: '%', hint: 'Orders / visitors (sessions).' })}</div>
+${f('vis', 'Visitors per month now (optional)', '9000', { hint: 'Your current monthly sessions. Fills in the gap and the three levers below.' })}
+</div>
+<div class="out">
+<div class="big-label">Monthly revenue target</div><div class="big" id="o_m">-</div>
+<div class="stats">${stat('o_w', 'Weekly revenue target')}${stat('o_g', 'Growth vs 2026')}${stat('o_om', 'Orders per month')}${stat('o_ow', 'Orders per week')}${stat('o_vm', 'Visitors needed per month')}${stat('o_vw', 'Visitors needed per week')}${stat('o_now', 'Monthly revenue now')}${stat('o_gap', 'Monthly gap to close')}</div>
+<div class="big-label" style="margin-top:14px">Close the gap with one lever (the other two stay as they are)</div>
+<div class="stats">${stat('o_lv', 'Traffic only: visitors per month')}${stat('o_lc', 'Conversion only: rate needed')}${stat('o_la', 'Order value only: AOV needed')}${stat('o_lb', 'All three, evenly: each lever up')}</div>
+<div class="verdict" id="o_v"></div></div>`,
+    js: `live(() => {
+  const Y = num('goal'), L = num('last'), a = num('aov'), c = num('cr') / 100, V = num('vis');
+  if (!ok(Y) || Y <= 0) return;
+  const m = Y / 12, w = Y / 52;
+  set('o_m', money(m, 0)); set('o_w', money(w, 0));
+  if (ok(L) && L > 0) set('o_g', (Y >= L ? '+' : '') + pct((Y / L - 1) * 100, 1));
+  if (!ok(a) || a <= 0) return;
+  set('o_om', fnum(Math.ceil(m / a), 0)); set('o_ow', fnum(Math.ceil(w / a), 0));
+  if (!ok(c) || c <= 0 || c > 1) { if (c > 1) set('o_v', 'A conversion rate above 100% is not possible - check the number.'); return; }
+  set('o_vm', fnum(Math.ceil(m / a / c), 0)); set('o_vw', fnum(Math.ceil(w / a / c), 0));
+  if (!ok(V) || V <= 0) { set('o_v', 'You need about ' + fnum(Math.ceil(m / a / c), 0) + ' visitors a month at ' + pct(c * 100, 2) + ' conversion and ' + money(a) + ' per order. Add your current monthly visitors to see the gap.'); return; }
+  const now = V * c * a, gap = m - now;
+  set('o_now', money(now, 0)); set('o_gap', money(Math.max(gap, 0), 0));
+  if (gap <= 0) { set('o_v', 'At your current traffic, conversion and order value you already make ' + money(now, 0) + ' a month - at or above this goal. Set a bigger one.'); return; }
+  const r = m / now, k = Math.cbrt(r) - 1;
+  set('o_lv', fnum(Math.ceil(V * r), 0)); set('o_la', money(a * r));
+  set('o_lc', c * r <= 1 ? pct(c * r * 100, 2) : 'over 100%');
+  set('o_lb', '+' + pct(k * 100, 1));
+  set('o_v', 'You are ' + money(gap, 0) + ' a month short (' + pct((r - 1) * 100, 1) + ' more revenue). Any single lever has to rise ' + pct((r - 1) * 100, 1) + '; split across all three, each only has to rise about ' + pct(k * 100, 1) + ' - for example ' + fnum(Math.ceil(V * (1 + k)), 0) + ' visitors, ' + pct(c * (1 + k) * 100, 2) + ' conversion and ' + money(a * (1 + k)) + ' per order.');
+});`,
+    content: `
+<h2>How the planner works</h2>
+<div class="formula">Monthly target = Yearly goal / 12; Weekly target = Yearly goal / 52</div>
+<div class="formula">Orders needed = Revenue target / Average order value</div>
+<div class="formula">Visitors needed = Orders needed / Conversion rate</div>
+<div class="formula">Revenue = Visitors x Conversion rate x Average order value</div>
+<p>Revenue is the product of three numbers, so a goal is never just "more sales". It is more visitors, a higher share of them buying, a bigger order, or a mix. The planner shows the target for each and what it takes to get there from where you are now.</p>
+<h2>Worked example</h2>
+<p>A store made $180,000 in 2026 and wants $240,000 in 2027, a 33.3% increase. That is <b>$20,000 a month</b> or about <b>$4,615 a week</b>. At an $80 average order it needs 250 orders a month, and at a 2% conversion rate that means <b>12,500 visitors a month</b>.</p>
+<p>Today it gets 9,000 visitors a month, which at 2% and $80 is $14,400. The gap is $5,600 a month, or 38.9% more revenue. With one lever, that means 12,500 visitors, or a 2.78% conversion rate, or a $111.11 average order - each a 38.9% jump. Split across all three, each lever only has to rise about 11.6%: roughly 10,042 visitors, 2.23% conversion and $89.26 per order.</p>
+<h2>Why spreading the work is easier</h2>
+<p>Because the three levers multiply, small gains compound. Three 11.6% improvements produce the same 38.9% revenue lift as one 38.9% improvement, and an 11.6% gain is usually far more realistic on each front:</p>
+${table(['Lift on each of the 3 levers', 'Total revenue lift'], [['5%', '15.8%'], ['10%', '33.1%'], ['15%', '52.1%'], ['20%', '72.8%']])}
+<p>Traffic usually costs money or time (ads, content, partners). Conversion and order value often move with cheaper changes: a clearer offer, faster pages, bundles, a free-shipping threshold. Size each change with the <a href="/conversion-rate-calculator/">conversion rate calculator</a> before you commit a budget.</p>
+<h2>Turn the yearly number into a 2027 plan</h2>
+<ol><li><b>Set the goal from a base.</b> Start from 2026 revenue and pick a growth rate you can defend. A goal with no link to last year is a wish.</li>
+<li><b>Allow for seasonality.</b> Dividing by 12 assumes flat months. If November and December are usually a quarter of your year, give those months bigger targets and the quiet months smaller ones, with the same yearly total.</li>
+<li><b>Pick the cheapest lever first.</b> Test conversion and order value before you buy more traffic, then scale traffic into the better funnel.</li>
+<li><b>Check the cost side.</b> More revenue only helps if each order still makes money. Use the <a href="/break-even-cpa-calculator/">break-even CPA calculator</a> for paid traffic and the <a href="/profit-margin-calculator/">profit margin calculator</a> for price changes.</li>
+<li><b>Review weekly, adjust monthly.</b> The weekly target is your early warning. Two weak weeks in a row is the moment to change something, not the end of the quarter.</li></ol>
+<h2>Common goal-setting mistakes</h2>
+<ul><li><b>Mixing revenue and profit.</b> This planner works in revenue. A revenue goal reached with heavy discounts can leave you with less profit than last year - see the <a href="/discount-calculator/">discount calculator</a>.</li>
+<li><b>Using a blended conversion rate.</b> Paid, organic, email and affiliate traffic convert very differently. If one channel will drive most of the growth, plan with that channel's rate.</li>
+<li><b>Ignoring returns and refunds.</b> If 8% of revenue comes back, aim about 8% higher so net revenue still hits the goal.</li>
+<li><b>Forgetting repeat customers.</b> If many orders come from returning buyers, part of 2027 revenue is already on its way. Measure it with the <a href="/customer-ltv-calculator/">customer LTV calculator</a>.</li></ul>
+<p class="small muted">The planner is a planning aid based on the numbers you enter. It is not a forecast or financial advice.</p>`,
+    faq: [
+      ['How do I break a yearly revenue goal into monthly targets?', 'Divide the yearly goal by 12 for a flat monthly target, or weight the months by your usual seasonality so the total still adds up to the yearly goal. Divide by 52 for a weekly target.'],
+      ['How many visitors do I need to hit my revenue goal?', 'Divide the revenue target by your average order value to get orders, then divide orders by your conversion rate. At $20,000 a month, an $80 order and a 2% conversion rate, you need 12,500 visitors a month.'],
+      ['Is it better to grow traffic, conversion rate or order value?', 'Revenue is the product of all three, so small gains on each compound. Three 10% improvements give about a 33% revenue lift. Conversion and order value are often cheaper to move than traffic, so test them first.'],
+      ['Does the planner include profit or costs?', 'No. It plans revenue. Check that each extra order is still profitable with a break-even CPA or profit margin calculation.'],
+    ],
+    related: ['conversion-rate-calculator', 'break-even-point-calculator', 'profit-margin-calculator'],
+  },
+  // ---------------------------------------------------------------- Ad budget calculator (Q-143, Dec 2026)
+  {
+    slug: 'ad-budget-calculator',
+    cat: 'ads',
+    added: '2026-12-30',
+    noEmbedHub: true, // /embed/ hub is GSC-ledger locked to 15 Jan 2027 - list it there after the read
+    cta: true,
+    name: 'Ad Budget Calculator',
+    short: 'Work back from a revenue goal to the ad budget, clicks and CPA you need - and check it still makes a profit.',
+    title: 'Ad Budget Calculator - Spend Needed for a Revenue Goal',
+    desc: 'Free ad budget calculator: turn a monthly revenue goal into the ad spend, clicks and CPA you need, and check it against your break-even CPA and ROAS.',
+    h1: 'Ad Budget Calculator',
+    lede: 'Start from the revenue you want from ads, then see the budget it takes - and whether that budget makes money or just buys revenue.',
+    tool: `<div>
+<div class="row2">${f('goal', 'Monthly revenue goal from ads', '30000', { pre: '$' })}${f('aov', 'Average order value', '75', { pre: '$' })}</div>
+<div class="row2">${f('mg', 'Gross margin', '40', { suf: '%', hint: 'Revenue minus product, shipping and fees, as % of revenue.' })}${f('cr', 'Conversion rate', '2.5', { suf: '%', hint: 'Orders / ad clicks on the pages ads send to.' })}</div>
+<div class="row2">${f('cpc', 'Cost per click', '0.60', { pre: '$' })}${f('tp', 'Target profit after ads', '10', { suf: '%', hint: '% of revenue you want left after ad spend.' })}</div>
+</div>
+<div class="out">
+<div class="big-label">Monthly ad budget needed</div><div class="big" id="o_b">-</div>
+<div class="stats">${stat('o_d', 'Daily budget (30-day month)')}${stat('o_o', 'Orders per month')}${stat('o_c', 'Clicks per month')}${stat('o_p', 'Profit after ads')}${stat('o_cpa', 'Your CPA')}${stat('o_be', 'Break-even CPA')}${stat('o_t', 'Target CPA')}${stat('o_mc', 'Max CPC for target profit')}${stat('o_r', 'Your ROAS')}${stat('o_ber', 'Break-even ROAS')}</div>
+<div class="verdict" id="o_v"></div></div>`,
+    js: `live(() => {
+  const G = num('goal'), a = num('aov'), m = num('mg') / 100, c = num('cr') / 100, k = num('cpc'), t = num('tp') / 100;
+  if (!ok(G, a, c, k) || G <= 0 || a <= 0 || c <= 0 || k <= 0) return;
+  if (c > 1) { set('o_v', 'A conversion rate above 100% is not possible - check the number.'); return; }
+  const orders = G / a, clicks = orders / c, B = clicks * k, cpa = k / c;
+  set('o_b', money(B, 0)); set('o_d', money(B / 30, 0));
+  set('o_o', fnum(Math.ceil(orders), 0)); set('o_c', fnum(Math.ceil(clicks), 0));
+  set('o_cpa', money(cpa)); set('o_r', fnum(G / B) + 'x');
+  if (!ok(m) || m <= 0 || m > 1) { set('o_v', 'Add your gross margin to see break-even CPA, ROAS and profit.'); return; }
+  const be = a * m, tt = ok(t) ? t : 0, tc = a * (m - tt), P = G * m - B;
+  set('o_be', money(be)); set('o_ber', fnum(1 / m) + 'x'); set('o_p', money(P, 0));
+  set('o_t', tc > 0 ? money(tc) : '-'); set('o_mc', tc > 0 ? money(tc * c) : '-');
+  $('o_p').classList.toggle('bad', P < 0); $('o_cpa').classList.toggle('bad', cpa > be);
+  if (cpa > be) set('o_v', 'This budget loses money: each order costs ' + money(cpa) + ' in ads but only makes ' + money(be) + ' gross profit, so the month ends ' + money(-P, 0) + ' down. Bring CPC under ' + money(be * c) + ' or lift conversion above ' + pct(k / be * 100, 2) + ' before you scale.');
+  else if (Math.abs(P) < 0.5) set('o_v', 'Break-even: ad spend uses up all the gross profit, so the month ends at about $0. Any CPC under ' + money(be * c) + ' starts making money.');
+  else if (tc > 0 && cpa > tc) set('o_v', 'Profitable but below target: ' + money(P, 0) + ' a month after ads (' + pct(P / G * 100, 1) + ' of revenue vs your ' + pct(tt * 100, 0) + ' target). A CPC of ' + money(tc * c) + ' or less would hit the target.');
+  else if (tc > 0) set('o_v', 'On target: ' + money(P, 0) + ' a month after ads (' + pct(P / G * 100, 1) + ' of revenue). There is room to bid up to ' + money(tc * c) + ' per click and still hit ' + pct(tt * 100, 0) + '.');
+  else set('o_v', 'Your target profit is at or above your margin, so no ad spend can reach it. Lower the target or raise the margin.');
+});`,
+    content: `
+<h2>How the ad budget is calculated</h2>
+<div class="formula">Orders needed = Revenue goal / Average order value</div>
+<div class="formula">Clicks needed = Orders needed / Conversion rate</div>
+<div class="formula">Ad budget = Clicks needed x Cost per click</div>
+<div class="formula">Your CPA = Cost per click / Conversion rate</div>
+<div class="formula">Profit after ads = Revenue goal x Gross margin - Ad budget</div>
+<p>Most ad budgets are set the other way round: a number that feels affordable, then a hope about what it returns. Working back from the revenue goal shows the spend the goal really needs, and the margin check shows whether that spend leaves you any money.</p>
+<h2>Worked example</h2>
+<p>A store wants <b>$30,000 a month</b> from paid ads. Its average order is $75, gross margin 40%, and 2.5% of ad clicks buy. That is 400 orders and <b>16,000 clicks</b> a month.</p>
+<p>At a <b>$0.60 CPC</b> the budget is <b>$9,600 a month</b> (about $320 a day). Each order costs $24 in ads against $30 of gross profit, so the month ends <b>$2,400 ahead</b> - 8% of revenue, a little under a 10% target. Hitting 10% needs a CPC of about $0.56 or less.</p>
+<p>At a <b>$1.20 CPC</b> the same goal needs <b>$19,200</b>. Each order now costs $48 against $30 of gross profit, and the month ends <b>$7,200 down</b>. Same revenue, same orders - the difference is entirely the cost of a click.</p>
+${table(['Cost per click', 'Monthly budget', 'CPA', 'ROAS', 'Profit after ads'], [['$0.40', '$6,400', '$16.00', '4.69x', '$5,600'], ['$0.60', '$9,600', '$24.00', '3.13x', '$2,400'], ['$0.75', '$12,000', '$30.00', '2.5x', '$0'], ['$0.90', '$14,400', '$36.00', '2.08x', '-$2,400'], ['$1.20', '$19,200', '$48.00', '1.56x', '-$7,200']])}
+<p class="small muted">Same example: $30,000 goal, $75 order, 40% margin, 2.5% conversion. $0.75 is the break-even CPC: CPA equals the $30 gross profit per order and ROAS equals the 2.5x break-even ROAS.</p>
+<h2>Break-even CPA, target CPA and ROAS</h2>
+<p><b>Break-even CPA</b> is the gross profit on one order: pay that much in ads to get an order and you make nothing. <b>Target CPA</b> is lower by the profit you want to keep. <b>Break-even ROAS</b> is 1 divided by your margin - at 40% margin you need $2.50 of revenue for every $1 of ads. For repeat-purchase businesses, size the ceiling with lifetime value in the <a href="/break-even-cpa-calculator/">break-even CPA calculator</a>, and check live campaigns with the <a href="/roas-calculator/">ROAS calculator</a>.</p>
+<h2>Planning a Q1 ad budget</h2>
+<ol><li><b>Start from the goal, not the budget.</b> Take the paid-ads share of your plan - the <a href="/revenue-goal-planner/">revenue goal planner</a> turns a yearly target into a monthly one.</li>
+<li><b>Use last quarter's real CPC and conversion rate,</b> per channel. A blended conversion rate across email, organic and paid traffic is usually too optimistic for cold ad traffic.</li>
+<li><b>Expect January to differ from December.</b> Click prices and conversion rates often shift after the holidays, so check the first two weeks before committing the full quarter.</li>
+<li><b>Scale only while CPA stays under target.</b> CPC tends to rise as you buy more clicks. Re-run the numbers at the CPC you actually pay at the higher budget.</li>
+<li><b>Fix conversion before raising spend.</b> Moving conversion from 2.5% to 3% cuts the budget for the same revenue by a sixth. Test it with the <a href="/conversion-rate-calculator/">conversion rate calculator</a>.</li></ol>
+<h2>When paid clicks cost too much</h2>
+<p>If the break-even CPC is below what your market charges, buying more clicks will not fix it. The options are a better margin, a higher order value, a better-converting page - or channels you pay only when a sale happens, such as affiliates and partners, where the CPA is fixed by the commission you set. Compare a commission payout with your break-even CPA using the <a href="/affiliate-commission-calculator/">affiliate commission calculator</a>.</p>
+<p class="small muted">The calculator is a planning aid based on the numbers you enter. It is not a forecast or financial advice.</p>`,
+    faq: [
+      ['How do I calculate an ad budget from a revenue goal?', 'Divide the revenue goal by your average order value to get orders, divide orders by your conversion rate to get clicks, and multiply clicks by your cost per click. At $30,000, a $75 order, 2.5% conversion and a $0.60 CPC, that is $9,600 a month.'],
+      ['How much should I spend on ads per month?', 'Enough to reach the revenue goal while your cost per order stays under your target CPA. If the budget the goal needs would push CPA above your gross profit per order, the goal is not profitable at current click prices and conversion rate.'],
+      ['What is a good ROAS?', 'There is no single number. Your break-even ROAS is 1 divided by your gross margin, so 2.5x at a 40% margin and 4x at 25%. A good ROAS is one comfortably above your own break-even.'],
+      ['Should I use daily or monthly budgets?', 'Plan monthly, set daily. Divide the monthly budget by 30 for a daily cap, then review weekly against CPA rather than spend.'],
+    ],
+    related: ['break-even-cpa-calculator', 'roas-calculator', 'revenue-goal-planner'],
   },
 ];
