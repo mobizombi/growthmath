@@ -120,3 +120,9 @@ export const scanPresets = [
   { id: 'frase', label: 'Frase / SEO tools', brandName: 'Frase', domain: 'frase.io', competitors: 'Surfer SEO, Clearscope, MarketMuse', query: 'Surfer SEO alternatives' },
   { id: 'ycbm', label: 'YouCanBookMe / Calendly alternatives', brandName: 'YouCanBookMe', domain: 'youcanbook.me', competitors: 'Calendly, Acuity Scheduling, SavvyCal', query: 'Calendly alternatives' },
 ];
+
+export const liveDemos = [
+  { id: 'tidio', label: 'Try live: Tidio vs Intercom', brandName: 'Tidio', domain: 'tidio.com', competitors: 'Intercom, LiveChat, Crisp', query: 'Intercom alternatives' },
+  { id: 'beehiiv', label: 'Try live: beehiiv vs Mailchimp', brandName: 'beehiiv', domain: 'beehiiv.com', competitors: 'Mailchimp, Kit, MailerLite', query: 'best newsletter platforms' },
+  { id: 'frase', label: 'Try live: Frase vs Surfer', brandName: 'Frase', domain: 'frase.io', competitors: 'Surfer SEO, Clearscope, MarketMuse', query: 'Surfer SEO alternatives' },
+];

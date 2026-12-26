@@ -8,6 +8,7 @@
   var FREE_CAP = 5;
   var samples = window.GM_CITATION_SAMPLES || [];
   var presets = window.GM_CITATION_PRESETS || [];
+  var demos = window.GM_CITATION_DEMOS || [];
   var current = samples[0] || null;
   var scanning = false;
   var used = false;
@@ -23,6 +24,88 @@
     used = true;
     if (window.gtag) gtag('event', 'tool_use', { tool: 'ai-citation-scanner' });
   };
+  var PAGE_URL = 'https://growthmath.io/ai-citation-scanner/';
+  var canNativeShare = typeof navigator.share === 'function';
+
+  function shareCopy(kind, report) {
+    if (kind === 'scan') {
+      var brand = report && report.brandName ? ' for ' + report.brandName : '';
+      return 'I just ran a free AI Citation Gap Scan' + brand + ' on CiteReach (growthmath.io/ai-citation-scanner/)';
+    }
+    return 'Free AI Citation Gap Scanner from CiteReach by GrowthMath';
+  }
+  function shareBarHtml(kind) {
+    var scan = kind === 'scan';
+    return '<div class="cite-share" data-share="' + (scan ? 'scan' : 'tool') + '">' +
+      '<button class="btn ghost cite-share-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label="' + (scan ? 'Share this scan' : 'Share this free tool') + '">Share</button>' +
+      '<button class="btn ghost cite-share-native" type="button"' + (canNativeShare ? '' : ' hidden') + ' aria-label="Share with your device">Share via device</button>' +
+      '<div class="cite-share-menu" hidden role="menu">' +
+      '<button type="button" role="menuitem" data-share-act="copy" aria-label="Copy link">Copy Link</button>' +
+      '<a role="menuitem" data-share-act="email" href="mailto:?subject=CiteReach%3A%20AI%20Citation%20Gap%20Scanner&amp;body=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" aria-label="Share by email">Email</a>' +
+      '<a role="menuitem" data-share-act="x" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X">X / Twitter</a>' +
+      '<a role="menuitem" data-share-act="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">LinkedIn</a>' +
+      '<a role="menuitem" data-share-act="whatsapp" href="https://wa.me/?text=https%3A%2F%2Fgrowthmath.io%2Fai-citation-scanner%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp</a>' +
+      '</div><span class="cite-share-msg" role="status" aria-live="polite"></span></div>';
+  }
+  function closeShareMenus(except) {
+    document.querySelectorAll('.cite-share').forEach(function (box) {
+      if (except && box === except) return;
+      var menu = box.querySelector('.cite-share-menu');
+      var btn = box.querySelector('.cite-share-btn');
+      if (menu) menu.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function fillShareLinks(box, report) {
+    var kind = box.getAttribute('data-share') || 'tool';
+    var text = shareCopy(kind, report);
+    var email = box.querySelector('[data-share-act="email"]');
+    var x = box.querySelector('[data-share-act="x"]');
+    var li = box.querySelector('[data-share-act="linkedin"]');
+    var wa = box.querySelector('[data-share-act="whatsapp"]');
+    if (email) email.href = 'mailto:?subject=' + encodeURIComponent('CiteReach: AI Citation Gap Scanner') + '&body=' + encodeURIComponent(text + '\n\n' + PAGE_URL);
+    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(PAGE_URL);
+    if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(PAGE_URL);
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + PAGE_URL);
+  }
+  function bindShare(box, report) {
+    if (!box || box._bound) {
+      if (box) fillShareLinks(box, report);
+      return;
+    }
+    box._bound = true;
+    fillShareLinks(box, report);
+    var nativeBtn = box.querySelector('.cite-share-native');
+    if (nativeBtn) nativeBtn.hidden = !canNativeShare;
+    var toggle = box.querySelector('.cite-share-btn');
+    var menu = box.querySelector('.cite-share-menu');
+    var msg = box.querySelector('.cite-share-msg');
+    toggle.onclick = function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      closeShareMenus(box);
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fillShareLinks(box, report || current);
+    };
+    box.querySelector('[data-share-act="copy"]').onclick = function () {
+      var done = function () {
+        msg.textContent = 'Copied!';
+        setTimeout(function () { if (msg.textContent === 'Copied!') msg.textContent = ''; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE_URL).then(done).catch(done);
+      else done();
+      closeShareMenus();
+    };
+    if (nativeBtn) nativeBtn.onclick = function () {
+      var kind = box.getAttribute('data-share') || 'tool';
+      navigator.share({ title: 'CiteReach: AI Citation Gap Scanner', text: shareCopy(kind, report || current), url: PAGE_URL }).catch(function () {});
+    };
+    menu.addEventListener('click', function (e) { e.stopPropagation(); });
+  }
+  function bindAllShares(report) {
+    document.querySelectorAll('.cite-share').forEach(function (box) { bindShare(box, report); });
+  }
 
   function csvCell(value) { return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"'; }
   function reportToCsv(report) {
@@ -101,9 +184,10 @@
     var held = report.truncated || extra > 0;
     var b = report.breakdown;
     var html = '';
+    html += gapScoreHtml(report);
     html += '<div class="cite-report-head"><div><h3>' + esc(report.brandName) + ' · ' + esc(String(report.verifiedGapCount || shown.length)) + ' verified gap' + ((report.verifiedGapCount || shown.length) === 1 ? '' : 's') + '</h3>';
     html += '<p class="small muted">Query “' + esc(report.query) + '” · ' + esc(String(report.pagesChecked || 0)) + ' pages checked · ' + esc(report.searchSource || '') + '</p></div>';
-    html += '<div class="cite-actions"><button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>';
+    html += '<div class="cite-actions">' + shareBarHtml('scan') + '<button class="btn ghost" type="button" data-export="csv">Export CSV</button> <button class="btn ghost" type="button" data-export="md">Export Markdown</button></div></div>';
     if (report.sampleNote) html += '<p class="small muted">' + esc(report.sampleNote) + '</p>';
     if (report.queryHint) html += '<p class="cite-note">' + esc(report.queryHint) + '</p>';
     if (report.message && report.message !== report.queryHint) html += '<p class="cite-note">' + esc(report.message) + '</p>';
@@ -133,6 +217,13 @@
     }
     mount.innerHTML = html;
     mount.hidden = false;
+    bindAllShares(report);
+    requestAnimationFrame(function () {
+      mount.querySelectorAll('.cite-meter i').forEach(function (bar) {
+        var w = bar.getAttribute('data-width') || '0';
+        bar.style.width = w + '%';
+      });
+    });
     mount.querySelectorAll('[data-pitch]').forEach(function (btn) {
       btn.onclick = function () {
         var gap = shown[Number(btn.getAttribute('data-pitch'))];
@@ -163,20 +254,68 @@
     box.innerHTML = '<p>' + esc(message) + '</p><p>You can still browse the verified sample reports below, or open the CiteReach app directly.</p><p><a class="btn" href="' + APP_URL + '" rel="noopener" target="_blank">Open CiteReach</a></p>';
   }
 
+  function gapScoreHtml(report) {
+    var gaps = Number(report.verifiedGapCount || (report.gaps || []).length || 0);
+    var checked = Number(report.pagesChecked || 0);
+    var pct = checked ? Math.round((gaps / checked) * 100) : 0;
+    var compMentions = (report.gaps || []).reduce(function (n, g) { return n + ((g.competitorsFound || []).length); }, 0);
+    var brandMentions = (report.gaps || []).reduce(function (n, g) { return n + (Number(g.brandMentions) || 0); }, 0);
+    var mentioned = report.breakdown && report.breakdown.alreadyMentioned ? report.breakdown.alreadyMentioned.length : 0;
+    return '<div class="cite-score"><div><span class="cite-score-badge">Gap Score ' + pct + '</span><p>' +
+      gaps + ' gap pages found vs ' + checked + ' checked. Competitor mentions on gap pages: ' + compMentions +
+      '. Your brand mentions on gap pages: ' + brandMentions +
+      (mentioned ? '. Pages that already mention you: ' + mentioned : '') +
+      '.</p></div><div class="cite-meter" role="meter" aria-label="Gap score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i data-width="' + pct + '"></i></div></div>';
+  }
+
+  function setScanStep(step, message, done) {
+    var box = $('scan-steps');
+    if (!box) return;
+    if (!step && !message) { box.hidden = true; return; }
+    box.hidden = false;
+    box.querySelectorAll('li').forEach(function (li) {
+      var n = Number(li.getAttribute('data-step'));
+      li.classList.toggle('on', !done && n === step);
+      li.classList.toggle('done', done || n < step);
+    });
+    if ($('scan-step-msg')) $('scan-step-msg').textContent = message || '';
+  }
+
   function setProgress(lines) {
     var el = $('scan-progress');
-    if (!lines || !lines.length) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = '<ol>' + lines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') + '</ol>';
+    if (!lines || !lines.length) {
+      el.hidden = true;
+      el.innerHTML = '';
+      setScanStep(0, '', false);
+      return;
+    }
+    el.hidden = true;
+    el.innerHTML = '';
+  }
+
+  function stageToStep(stage) {
+    if (stage === 'verify') return 3;
+    if (stage === 'fetch') return 2;
+    return 1;
   }
 
   function readForm() {
+    var domain = $('domain').value.trim();
+    var brandName = $('brand').value.trim() || brandFromDomain(domain);
     return {
-      brandName: $('brand').value.trim(),
-      domain: $('domain').value.trim(),
+      brandName: brandName,
+      domain: domain,
       query: $('query').value.trim(),
       competitors: $('competitors').value.split(/[,|\n]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3),
     };
+  }
+  function scanPayload() {
+    var form = readForm();
+    var payload = { domain: form.domain };
+    if (form.brandName) payload.brandName = form.brandName;
+    if (form.query) payload.query = form.query;
+    if (form.competitors.length) payload.competitors = form.competitors;
+    return payload;
   }
 
   function fillPreset(p) {
@@ -219,12 +358,28 @@
     $('live-report').hidden = true;
     $('scan-error').hidden = true;
     if (queryOverride) $('query').value = queryOverride;
-    var input = readForm();
+    var form = readForm();
+    if (!form.domain) {
+      $('scan-error').hidden = false;
+      $('scan-error').textContent = 'Paste your website to find missing pages.';
+      $('domain').focus();
+      return;
+    }
+    if (!$('brand').value.trim()) $('brand').value = form.brandName;
+    var preset = findDemo(form.domain);
+    if (preset && (!form.query || form.competitors.length < 2)) {
+      if (!form.query) $('query').value = preset.query;
+      if (form.competitors.length < 2) $('competitors').value = preset.competitors;
+      if (!$('brand').value.trim()) $('brand').value = preset.brandName;
+      form = readForm();
+    }
+    var input = scanPayload();
     scanning = true;
     $('scan-btn').disabled = true;
-    $('scan-btn').textContent = 'Scanning live pages…';
+    $('scan-btn').textContent = 'Finding missing pages…';
     var progress = ['Starting live scan…'];
     setProgress(progress);
+    setScanStep(1, 'Searching live buyer comparison pages', false);
     try {
       var response = await fetch(SCAN_URL, {
         method: 'POST',
@@ -238,7 +393,9 @@
         if (response.status === 401 || (payload && payload.error === 'sign_in_required')) {
           throw Object.assign(new Error('The live scanner is not publicly reachable yet. The CiteReach backend is still private, so this page cannot finish a live scan from here.'), { fallback: true });
         }
-        throw new Error((payload && payload.error) || 'The scan could not start.');
+        var apiError = (payload && payload.error) || 'The scan could not start.';
+        if (/competitor|buyer query|brand name/i.test(apiError) && $('scan-more')) $('scan-more').open = true;
+        throw new Error(apiError);
       }
       if (ctype.indexOf('text/html') !== -1) {
         throw Object.assign(new Error('The live scanner returned a sign-in page instead of scan results. The CiteReach backend is still private.'), { fallback: true });
@@ -262,10 +419,12 @@
           if (event.type === 'progress') {
             progress = progress[progress.length - 1] === event.message ? progress : progress.concat([event.message]).slice(-6);
             setProgress(progress);
+            setScanStep(stageToStep(event.stage), event.message, false);
           } else if (event.type === 'result') {
             report = event.report;
             progress = progress.concat(['Scan complete.']);
             setProgress(progress);
+            setScanStep(3, 'Scan complete.', true);
           } else if (event.type === 'error') {
             throw new Error(event.message || 'The scan stopped before it could finish.');
           }
@@ -293,7 +452,7 @@
     } finally {
       scanning = false;
       $('scan-btn').disabled = false;
-      $('scan-btn').textContent = 'Scan citation gaps';
+      $('scan-btn').textContent = 'Find Missing Pages';
     }
   }
 
@@ -319,9 +478,13 @@
     var btn = document.querySelector('[data-preset="' + p.id + '"]');
     if (btn) btn.onclick = function () { fillPreset(p); };
   });
+  demos.forEach(function (d) {
+    var btn = document.querySelector('[data-demo="' + d.id + '"]');
+    if (btn) btn.onclick = function () { fillPreset(d); runScan(); };
+  });
   $('scan-form').addEventListener('submit', function (e) { e.preventDefault(); runScan(); });
   ['brand', 'domain', 'query', 'competitors'].forEach(function (id) {
-    $(id).addEventListener('input', updateQueryHint);
+    if ($(id)) $(id).addEventListener('input', updateQueryHint);
   });
   document.querySelectorAll('.cite-tab').forEach(function (btn) {
     btn.onclick = function () { renderSamples(btn.getAttribute('data-sample')); };
@@ -361,6 +524,44 @@
     }
   });
 
+  function brandFromDomain(domain) {
+    var host = String(domain || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    var bare = host.split('.')[0] || '';
+    return bare ? bare.charAt(0).toUpperCase() + bare.slice(1) : '';
+  }
+  function findDemo(domain) {
+    var host = String(domain || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
+    return demos.concat(presets).filter(function (d) { return d.domain === host; })[0] || null;
+  }
+  function applyQueryParams() {
+    var q = new URLSearchParams(location.search);
+    if (![...q.keys()].length) return;
+    var domain = (q.get('domain') || '').trim();
+    var competitors = (q.get('competitors') || '').trim();
+    var query = (q.get('query') || '').trim();
+    var brand = (q.get('brand') || '').trim();
+    var autorun = q.get('autorun') === '1';
+    var preset = findDemo(domain);
+    if (preset) fillPreset(preset);
+    if (domain) $('domain').value = domain;
+    if (brand) $('brand').value = brand;
+    else if (domain && !$('brand').value) $('brand').value = brandFromDomain(domain);
+    if (competitors) $('competitors').value = competitors;
+    if (query) $('query').value = query;
+    updateQueryHint();
+    if (!autorun) return;
+    var form = readForm();
+    if (form.domain) {
+      runScan();
+      return;
+    }
+    $('domain').focus();
+  }
+
+  document.addEventListener('click', function () { closeShareMenus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeShareMenus(); });
+  bindAllShares(samples[0] || null);
   renderSamples(samples[0] && samples[0].id);
   updateQueryHint();
+  applyQueryParams();
 })();
